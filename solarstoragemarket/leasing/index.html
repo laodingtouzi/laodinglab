@@ -346,9 +346,22 @@ details.fold .callout { border: none; background: transparent; padding: 10px 0 0
 .prov-tbl .co-cell { font-weight: 600; text-align: left; white-space: nowrap; }
 .prov-num { font-family: var(--mono); font-size: 15px; white-space: nowrap; text-align: right; }
 .prov-tbl tr.total-row td { background: rgba(118,129,156,0.10); font-weight: 700; border-bottom: 2px solid var(--accent-2); }
+/* ── v2.0 交互明细 ── */
+.pills { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; }
+.pill { font-size:13px; padding:6px 14px; border-radius:20px; border:1px solid var(--border); background:var(--bg-surface); cursor:pointer; color:var(--text-secondary); font-family:var(--sans); transition:all .15s; }
+.pill:hover { border-color:var(--accent-2); }
+.pill.active { background:var(--accent-2); color:#fff; border-color:var(--accent-2); font-weight:500; }
+.group-head { font-family:var(--mono); font-size:13px; letter-spacing:.08em; color:var(--accent-3); margin:16px 0 10px; padding-left:2px; }
+.group-head.sub { margin:6px 0 8px; font-family:var(--sans); font-size:13.5px; color:var(--text-muted); }
+.coop-card { background:var(--bg-surface); border:1px solid var(--border); border-left:3px solid var(--accent-2); border-radius:8px; padding:14px 18px 12px; margin-bottom:10px; box-shadow:0 1px 3px var(--shadow); }
+.coop-head { display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+.coop-name { font-weight:600; font-size:15px; }
+.coop-grid { display:grid; grid-template-columns:76px 1fr; gap:5px 12px; margin:0; }
+.coop-grid dt { color:var(--text-muted); font-size:12.5px; text-align:right; padding-top:2px; white-space:nowrap; }
+.coop-grid dd { margin:0; font-size:15px; line-height:1.7; color:var(--text-secondary); }
+@media (max-width:768px){ .coop-grid { grid-template-columns:1fr; } .coop-grid dt { text-align:left; } }
 </style>
 </head>
-
 <body>
 
 <header class="site-header">
@@ -374,14 +387,14 @@ details.fold .callout { border: none; background: transparent; padding: 10px 0 0
 
 <section class="page-hero">
   <div class="page-hero-inner">
-    <div class="page-hero-eyebrow">New Energy Operating Leasing · Platform × Financial Leasing Tracking</div>
+    <div class="page-hero-eyebrow">New Energy Operating Leasing · Platform × Leasing Tracking</div>
     <h1 class="page-hero-title">新能源经营性租赁业务行业调研</h1>
-    <p class="page-hero-desc">按月追踪户用分布式平台公司与持牌金融租赁公司的合作格局——业务规模、合作模式与金额、主要商务条款、ABS / 机构间 REITs 与资本运作动态。</p>
+    <p class="page-hero-desc">按月追踪户用分布式平台公司与金融租赁 / 商业租赁公司的合作格局——全行业规模测算、双维度交互明细、合作模式与商务条款、ABS / 机构间 REITs 与资本运作动态。</p>
     <div class="hero-meta">
-      <span>第 1 期（创刊号）</span>
-      <span>采集时点 2026-12-05 21:52</span>
-      <span>公告覆盖至 12-04（含国银金租 12-02 收购公告）</span>
-      <span>8 家平台公司 × 70 家持牌金租</span>
+      <span>第 2 期 · v2.0 全面改版</span>
+      <span>采集时点 2026-12-06 11:00</span>
+      <span>公告覆盖至 12-05</span>
+      <span>8 家平台 × 24 家金租 + 5 家商租</span>
       <span>每月 15 日更新 · 下次 01-15</span>
     </div>
   </div>
@@ -389,113 +402,56 @@ details.fold .callout { border: none; background: transparent; padding: 10px 0 0
 
   <main class="main">
 
-  <!-- 数据节奏说明 -->
-  <div class="cadence">
-    <div class="cadence-head">
-      <span class="cadence-title">数据节奏说明 · Data Cadence</span>
-      <span class="cadence-note">金租与平台公司的合作数据以公告披露为主、节奏不定期；本报告按月发布，在两次公告披露之间捕获增量信号（第 1 期 · 采集 2026-12-05）</span>
-    </div>
-    <table class="cadence-tbl">
-      <colgroup><col style="width:13%"><col style="width:27%"><col style="width:17%"><col style="width:43%"></colgroup>
-      <thead>
-        <tr><th>层级</th><th>来源</th><th>发布节奏</th><th>本期覆盖至 / 说明</th></tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td><span class="badge b-official">官方</span></td>
-          <td>国家金融监督管理总局 · 银行业金融机构法人名单</td>
-          <td>半年更新</td>
-          <td><b>截至 2025-12-31 名单（2026-08-14 发布）</b>：持牌金融租赁公司 <b>70 家</b>（较 2024 年末净减 1 家，退出主体为西藏金租——2025-04 被吊销金融许可证）。正常经营（不含专业子公司）<b>65 家</b>；中国银行业协会口径 64 家、行业总资产 5.23 万亿元（+7.89%）。三个口径数字不同，<b>本报告以监管名单 70 家为总池、以正常经营 65 家为排名池</b></td>
-        </tr>
-        <tr>
-          <td><span class="badge b-official">官方</span></td>
-          <td>港交所披露易 / 巨潮资讯网 / 上交所 / 深交所固定收益平台</td>
-          <td>实时 · 公告驱动</td>
-          <td>覆盖至采集时点 <b>2026-12-05 21:52</b>。国银金租（01606.HK）公告逐笔核对至 <b>12-02</b>（12 亿元收购上海天合富家 12 省市户用电站）；深交所固收平台显示<b>海尔新能源 50 亿元储架机构间 REITs 于 12-03 过审</b>；上交所显示<b>正泰安能 66.62 亿元 ABS 审核中</b></td>
-        </tr>
-        <tr>
-          <td><span class="badge b-official">官方</span></td>
-          <td>金租公司年报 / 半年报、母行财报及年度信息披露报告</td>
-          <td>年报次年 4 月 / 半年报 8-9 月</td>
-          <td>排名表资产与净利数据以 <b>2025 年末年报口径</b>为准（2026 年半年报增量另行标注）；华融金租、民生金租等未公开净利的以「未披露」标注。2025 年报全文发布后按季校准名单与排名</td>
-        </tr>
-        <tr>
-          <td><span class="badge b-estimate">月度抓取</span></td>
-          <td>行业媒体（北极星、索比光伏、光伏头条）、金融租赁行业媒体与协会通报、企业官方通稿</td>
-          <td>实时 · 本期抓取</td>
-          <td>覆盖至采集时点。媒体指征<b>仅作间接信号</b>，凡进入正文的关键数字均已回溯一手公告或公司通稿核验；验证不到出处的标「未披露」或不采信。中信金租、交银金租等户用投放数据来自公司官方通稿与监管局通报（公告级）</td>
-        </tr>
-      </tbody>
-    </table>
-    <p class="cadence-foot">
-      <b>为什么按月发布：</b>平台×金租的合作披露（港交所公告、交易所 ABS 审核、年报）节奏不定期但单笔信息量大，周度抓取增量有限；按月汇总可完整归集当月全部公告级事件，同时在对话中获老丁输入信息后<b>随时触发即时刷新与发布</b>，不必等待月度节点。<br>
-      <b>阅读提示：</b>涉及金额、名单的结论以「官方」层级（公告 / 年报 / 监管名单）为准；「月度抓取」层级只用于跟踪动向与时序。<b>融资租赁公司（商务部口径，如华能天成、茅台租赁、浙能璞能）不属于持牌金租，本报告仅作参照跟踪并单独标注。</b>
-    </p>
-  </div>
-
-  <!-- 市场热点与要闻 -->
-  <div class="section-label">市场热点与要闻 · Market Highlights</div>
-  <div class="hl-grid">
-    <div class="hl-card">
-      <div class="hl-head"><span class="hl-no">01</span><span class="hl-date">2026-12-02</span><span class="badge b-confirmed">公告</span></div>
-      <div class="hl-title">国银金租年内第六笔户用收购：12 亿元再购天合富家 12 省市资产包</div>
-      <div class="hl-metric"><span>12.0 亿元</span><span>12 省区市</span><span>年内 6 笔 76.89 亿元</span><span>近一年约 89 亿元</span></div>
-      <ul class="hl-pts">
-        <li>买方为国开行旗下国银金租（01606.HK），卖方为上海天合富家能源有限公司（天合富家全资子公司）</li>
-        <li>标的分布广东、江苏、浙江、安徽、江西、北京、河北、广西、云南、贵州、四川、重庆，对价参照<b>标的账面净值</b>厘定</li>
-        <li>交易完成后以<b>经营租赁</b>模式出租给第三方承租人——金租从放款方转为资产持有人</li>
-        <li>2026 年内 6 笔收购合计 76.89 亿元、覆盖 17 省区市；卖方全部为头部平台：天合富家 48.46 亿（63%）、创维光伏 14.98 亿（19%）、正泰安能 13.45 亿（17%）</li>
-      </ul>
-      <div class="hl-impl"><b>判读：</b>户用光伏存量资产交易已形成「头部开发商开发 + 头部金租持有」的稳定分工。按净值定价意味着平台出表不伤损益、金租用低成本长久期资金换 20-25 年现金流——这条通道若持续，平台公司的规模扩张将越来越依赖金租与险资两类买方的承接能力。</div>
-    </div>
-    <div class="hl-card">
-      <div class="hl-head"><span class="hl-no">02</span><span class="hl-date">2026-12-03</span><span class="badge b-official">交易所</span></div>
-      <div class="hl-title">海尔新能源 50 亿元储架式机构间 REITs 过审，创户用光伏申报规模纪录</div>
-      <div class="hl-metric"><span>50 亿元储架</span><span>129 天过审</span><span>首单储架式</span><span>深交所品类最大</span></div>
-      <ul class="hl-pts">
-        <li>「太保资产-国泰海通-海尔新能源基础设施碳中和绿色持有型不动产 ABS（乡村振兴）」12-03 状态变更为「通过」</li>
-        <li>新规后新能源领域<b>首单首次申报即采用「一次申报、分期发行」储架方式</b>的机构间 REITs</li>
-        <li>原始权益人为青岛海尔绿色能源科技；首期装入户用光伏，后续储备风电、工商业分布式，计划明年分批发行</li>
-        <li>海尔新能源 2025 年 A 轮超 7 亿元、2026-01 B 轮超 10 亿元，2025-12-31 完成上市辅导备案（国泰海通）</li>
-      </ul>
-      <div class="hl-impl"><b>判读：</b>储架把审批前置，海尔拿到了一张可滚动发行的 50 亿元「新能源融资平台牌照」。这意味着其金租合作相对薄弱的短板被 ABS 通道部分替代——平台公司的资金通道竞争正从「找金租放款」升级为「建证券化平台」。</div>
-    </div>
-    <div class="hl-card">
-      <div class="hl-head"><span class="hl-no">03</span><span class="hl-date">2026-12-05</span><span class="badge b-estimate">行业</span></div>
-      <div class="hl-title">金租行业格局：千亿俱乐部扩至 17 家，户用光伏成中小机构转型主赛道</div>
-      <div class="hl-metric"><span>70 家持牌</span><span>17 家千亿</span><span>行业总资产 5.23 万亿</span><span>直租占比 39.74%</span></div>
-      <ul class="hl-pts">
-        <li>2026 年 6 月末中银金租资产破千亿，千亿俱乐部增至 17 家、合计超 3.7 万亿元；前 16 家占行业资产约七成、其中 15 家为银行系</li>
-        <li>监管要求 2026 年新增直租占比不低于 50%（2025 年末为 39.74%），倒逼中小金租转向门槛较低的光伏电站领域</li>
-        <li>户用光伏规模头部：华夏金租余额超 530 亿（2025 年报）、中信金租累计投放 276 亿、交银金租余额逾 100 亿 + 17 万农户、国银金租近一年收购约 89 亿</li>
-        <li>行业出清加速：西藏金租吊销、邦银金租吸收合并洛银金租、天津国泰金租破产、外贸金租合并中车金租</li>
-      </ul>
-      <div class="hl-impl"><b>判读：</b>户用分布式是中小金租「够得着」的赛道，但头部机构已凭资金成本大规模建仓，赛道本身在快速头部化。跟踪名单里要区分「真投放」与「只发通稿」——本报告 05 节名单将按证据分级。</div>
-    </div>
-  </div>
-
-  <!-- 01 本期概览 -->
+  <!-- 01 行业概览 -->
   <div class="doc-section" id="sec-overview">
-    <div class="doc-title"><span class="idx">01</span>本期概览 · Key Figures</div>
+    <div class="doc-title"><span class="idx">01</span>全行业概览 · Industry Overview</div>
+    <div class="doc-sub">以官方户用装机为底数测算全行业投资总量，并按资金模式拆分融资租赁（债权型）与经营性租赁（资产持有型）；覆盖持牌金租与商租两类参与方。测算为 v1 框架，逐期校准精确化。</div>
     <div class="kpi-grid">
-      <div class="kpi k1"><div class="kpi-label">国银金租年内户用收购</div><div class="kpi-value">76.89<em>亿元</em></div><div class="kpi-note">6 笔 · 17 省区市（含 12-02 天合 12 亿）</div></div>
-      <div class="kpi k2"><div class="kpi-label">户用光伏机构间 REITs 已挂牌</div><div class="kpi-value">12.16<em>亿元</em></div><div class="kpi-note">天合富家 · 全国首单 · 990.34MW</div></div>
-      <div class="kpi k3"><div class="kpi-label">审核中 ABS 储架/申报</div><div class="kpi-value">116.62<em>亿元</em></div><div class="kpi-note">正泰安能 66.62 + 海尔 50</div></div>
-      <div class="kpi k4"><div class="kpi-label">持牌金融租赁公司</div><div class="kpi-value">70<em>家</em></div><div class="kpi-note">正常经营 65 · 千亿俱乐部 17 家</div></div>
+      <div class="kpi k1"><div class="kpi-label">户用光伏累计装机（官方）</div><div class="kpi-value">245.26<em>GW</em></div><div class="kpi-note">24,525.8 万千瓦 · 2026-09 底 · 能源局</div></div>
+      <div class="kpi k2"><div class="kpi-label">户用当期新增（1-9 月）</div><div class="kpi-value">33.46<em>GW</em></div><div class="kpi-note">3,346.3 万千瓦 · 同比 -2.8% · 官方</div></div>
+      <div class="kpi k3"><div class="kpi-label">租赁类资金渗透（推算）</div><div class="kpi-value">~25<em>%</em></div><div class="kpi-note">占累计总投资区间 22-32% · 推算</div></div>
+      <div class="kpi k4"><div class="kpi-label">租赁参与方</div><div class="kpi-value">70+5<em>家</em></div><div class="kpi-note">持牌金租 70 + 重点商租 5 家参照</div></div>
     </div>
-    <div class="chart-card">
-      <div class="chart-title">国银金租 2026 年内户用收购构成（6 笔合计 76.89 亿元）</div>
-      <div class="chart-desc">按卖方平台划分 · 逐笔公告加总 · 2026-02-28 至 2026-12-02</div>
-      <div class="chart-box sm"><canvas id="chGuoyin"></canvas></div>
+
+    <div class="table-wrap">
+      <table class="tbl-fixed">
+        <colgroup><col style="width:14%"><col style="width:30%"><col style="width:28%"><col style="width:28%"></colgroup>
+        <thead>
+          <tr><th>口径</th><th>全行业投资总量</th><th>其中：融资租赁（债权型）</th><th>其中：经营性租赁（资产持有型）</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="nw"><strong>累计总量</strong><br><span style="font-size:12px;color:var(--text-muted)">截至 2026-09</span></td>
+            <td class="num">约 6,900~7,850 亿元<br><span style="font-size:12px;color:var(--text-muted)">245.26GW × 2.8~3.2 元/W 推算</span></td>
+            <td class="num">约 1,200~1,600 亿元<br><span style="font-size:12px;color:var(--text-muted)">头部金租/商租披露加总推算</span></td>
+            <td class="num">约 500~800 亿元<br><span style="font-size:12px;color:var(--text-muted)">国银年内收购 76.89 亿、交银余额 100 亿+、越秀自持 15.52GW 等加总</span></td>
+          </tr>
+          <tr>
+            <td class="nw"><strong>当期（2026 1-9 月）</strong></td>
+            <td class="num">约 940~1,070 亿元<br><span style="font-size:12px;color:var(--text-muted)">33.46GW × 2.8~3.2 元/W 推算</span></td>
+            <td class="num">约 250~400 亿元<br><span style="font-size:12px;color:var(--text-muted)">按头部机构投放节奏推算</span></td>
+            <td class="num">约 150~250 亿元<br><span style="font-size:12px;color:var(--text-muted)">以国银年内 6 笔收购为主</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="chart-card" style="margin-top:16px">
+      <div class="chart-title">全行业户用光伏投资构成（累计，推算）</div>
+      <div class="chart-desc">推算框架 v1 · 以官方装机为底数，租赁渗透率区间取中值示意，逐期以披露数据校准</div>
+      <div class="chart-box sm"><canvas id="chMix"></canvas></div>
+    </div>
+    <div class="callout warn">
+      <b>口径与局限（逐期准确化）：</b>① 单瓦造价取户用系统 2.8~3.2 元/W 行业区间（含组件、逆变器、施工、渠道费用），实际随规模与招标价波动；② 「融资租赁」含持牌金租与商租的债权型投放（华夏 530 亿、浦银 260 亿、中信 276 亿、交银 100 亿+、江苏 60 亿、苏银 55.5 亿、兴业 18.2 亿、浙能璞能 12.6 亿等披露加总），存在<b>口径重叠与遗漏</b>，为区间推算非精确统计；③ 「经营性租赁」指租赁方直接持有电站资产（买断/自持），越秀 15.52GW 管理装机按自持为主归入本档，其债权型投放部分仍在融资租赁档；④ 官方无租赁渗透统计，<b>本表所有租赁分项均为推算</b>，随披露完善逐期校准。
     </div>
     <div class="callout info">
-      <b>本期主线：</b>金租买方从「放款收租」切换为「买断持有」，标志性事件是国银金租年内 6 笔收购 76.89 亿元；平台卖方则分化为两条出表通道——<b>卖给金租（债权→物权转移）与机构间 REITs（权益型证券化）</b>。驱动因素是 136 号文后电价全面入市打破固定收益预期、光e宝电费划转暂停切断零售租赁回款闭环，以及金租行业直租占比 50% 的监管目标。
+      <b>参与方口径扩大（本期新增）：</b>除持牌金融租赁公司（金融监管总局名单 70 家）外，<b>商业租赁公司（外商融资租赁 / 内资融资租赁）同为户用分布式主力资金方</b>——越秀租赁管理户用装机 15.52GW / 55 万座，规模居商租首位；中建投租赁、华能天成、茅台租赁、浙能璞能等均有实际投放。本报告自本期起将商租纳入跟踪与明细（05 节名单 + 03/04 节卡片，卡片以「商租」徽标区分）。
     </div>
   </div>
 
-  <!-- 02 行业格局与合作模式 -->
+  <!-- 02 三类合作模式 -->
   <div class="doc-section" id="sec-models">
     <div class="doc-title"><span class="idx">02</span>三类合作模式与商务条款 · Models</div>
+    <div class="doc-sub">金租与商租均适用；03/04 节卡片中的「模式」字段均按本表分类。</div>
     <div class="prov-scroll-hint">表格较宽，可横向滚动 →</div>
     <div class="prov-wrap">
       <table class="prov-tbl">
@@ -506,23 +462,23 @@ details.fold .callout { border: none; background: transparent; padding: 10px 0 0
         <tbody>
           <tr>
             <td class="co-cell">A. 融资租赁<br>（零售端）</td>
-            <td>金租购买设备租给农户或项目公司，租金以电费为主要还款来源</td>
+            <td>租赁公司购买设备租给农户或项目公司，租金以电费为主要还款来源</td>
             <td>放款方、收租方，赚利差；不自持电站物权</td>
             <td>平台负责开发、建设、25 年运维；承担<b>发电量保底 / 差额补足</b>、缴纳风险金或保证金，部分质押电费应收</td>
-            <td>中信金租（基金模式）、华夏金租+创维、华融金租+合康、苏银/招银/江苏/浦银+正泰安能</td>
+            <td>中信金租（基金模式）、华夏金租+创维、华融金租+合康、苏银/招银/江苏/浦银+正泰安能、越秀租赁（垫资+电费分成）</td>
           </tr>
           <tr>
             <td class="co-cell">B. 经营租赁<br>（资产买断）</td>
-            <td>金租直接买断已并网电站成为业主，再出租给第三方承租人</td>
+            <td>租赁公司直接买断已并网电站成为业主，再出租给第三方承租人</td>
             <td>资产持有人，自担资产完好、承租人履约、发电量与电价波动风险</td>
             <td>平台出售电站（多按<b>账面净值</b>定价，出表不产生损益）后继续负责运维托管</td>
-            <td>国银金租（天合富家、正泰安能、创维、昱德）、交银金租 SPV（TCL）、湖北金租「联合收购 3.0」</td>
+            <td>国银金租（天合富家、正泰安能、创维、昱德）、交银金租 SPV（TCL）、越秀租赁（收购并网电站）、湖北金租「联合收购 3.0」</td>
           </tr>
           <tr>
             <td class="co-cell">C. ABS /<br>机构间 REITs</td>
             <td>平台作为原始权益人，电站打包发行权益型产品，险资为买方主力</td>
             <td>管理人多为保险资管（太保资产等）；平层结构、无外部增信、无强制回购，风险由投资人承担</td>
-            <td>平台保留运维（如天合智维），<b>不做差额兜底</b>；收益分配原则上不低于 90%，扩募不设间隔期</td>
+            <td>平台保留运维，<b>不做差额兜底</b>；收益分配原则上不低于 90%，扩募不设间隔期</td>
             <td>天合富家（首单挂牌）、正泰安能（审核中）、海尔新能源（储架过审）、阳光新能源（受理）</td>
           </tr>
         </tbody>
@@ -533,198 +489,104 @@ details.fold .callout { border: none; background: transparent; padding: 10px 0 0
     </div>
   </div>
 
-  <!-- 03 平台公司 × 金租合作明细 -->
+  <!-- 03 平台维度交互明细 -->
   <div class="doc-section" id="sec-platforms">
-    <div class="doc-title"><span class="idx">03</span>八家平台公司业务规模与金租合作 · Platform Files</div>
-    <div class="doc-sub">业务规模口径沿用户用光伏周报核实结果并标注；合作数据以公告一手信息为准。名单按老丁指定的八家主体，名称按披露主体修正。</div>
-
-    <div class="co-item">
-      <div class="co-head"><span class="co-name">正泰安能</span><span class="co-ticker">正泰电器 601877.SH 持股 71.24% · 港股招股中</span><span class="co-hot">金租覆盖面最广</span></div>
-      <div class="co-body"><ul>
-        <li><b>业务规模：</b>截至 2025 年末累计装机 <b>58.0GW</b>（全球 12.8%）、持有 26.7GW、累计已售约 30.0GW，三项均全球第一；截至 2026-06 末累计建成电站超 200 万座。2026-08 正泰电器赴港递表，户用光伏贡献约三分之二收入</li>
-        <li><b>国银金租：</b>2025-12-16 12.1 亿元 + 2026 年 6.95 亿（2/28，惠州匹泰等 12 家项目公司，粤苏浙津）+ 6.5 亿（4/17，常德承泰等 7 家，湘鄂）＝<b>累计 25.55 亿元</b>；另有杭州蝶泰 3 亿元项目担保</li>
-        <li><b>中信金租：</b>首创「基金模式」合作（2024-06，中信信托 GP + 中信银行资金闭环）；正泰安能对中信金租提供<b>最长 25 年差额补足</b>（保障电费收入，未达标部分补足）</li>
-        <li><b>其他持牌金租：</b>苏银金租（累计投放超 <b>55.53 亿元</b> / 1.88GW / 5.5 万农户，2023 年起）、招银金租（廊坊正文泰 1 亿等）、江苏金租（林州林泰 6,257 万等，整县推进）、浦银金租（汉滨嘉之泰 5,152 万等多笔）、兴业金租（禹城泰欧 2.54 亿）、华融、浙银、北银金租</li>
-        <li><b>ABS：</b>财通—正泰安能碳中和绿色持有型不动产 ABS（乡村振兴），拟发行 <b>66.62 亿元</b>（户用资产最大规模申报），2026-08-03 上交所受理、审核中</li>
-        <li><b>或有负债：</b>对个人客户未偿担保余额 12.25 亿元（2026-06 末）</li>
-      </ul></div>
-    </div>
-
-    <div class="co-item">
-      <div class="co-head"><span class="co-name">天合富家</span><span class="co-ticker">天合光能 688599.SH 旗下</span><span class="co-hot">单一大买家金额最大</span></div>
-      <div class="co-body"><ul>
-        <li><b>业务规模：</b>截至 2025-12 累计服务近 <b>150 万户</b>用户（企业通稿口径）；旗下智维公司承接 25 年全生命周期运维</li>
-        <li><b>国银金租：</b>2026 年三笔合计 <b>48.46 亿元</b>——3/6 收购 7.95 亿（粤鄂苏）、4/29 收购 28.51 亿（粤苏皖，全年单笔最大）、12/2 收购 12 亿（12 省区市，含浙赣京桂云贵川渝）；全部按账面净值定价</li>
-        <li><b>江苏金租：</b>2021 年起合作，整县推进与项目公司授信模式</li>
-        <li><b>ABS / 机构间 REITs：</b>太保资产—天合富家碳中和绿色持有型不动产 ABS（乡村振兴），批复 <b>30.45 亿元</b>、首期实发 <b>12.16 亿元</b>，2026-03-17 上交所挂牌——<b>全国首单户用分布式光伏权益型机构间 REITs</b>：底层 10 省 28,699 座电站 / 990.34MW / 期限约 25 年 / 绿色评级 G1（最高），太保资产兼任管理人与基石投资人，保险机构出资占比超六成。管理层已提出持续扩募、滚动注入计划</li>
-        <li><b>模式定位：</b>「卖给金租（国银）+ 卖给险资（REITs）」双通道并行的范本</li>
-      </ul></div>
-    </div>
-
-    <div class="co-item">
-      <div class="co-head"><span class="co-name">创维光伏</span><span class="co-ticker">创维集团 00751.HK · 拟分拆</span><span class="co-hot">单笔第二大 + 海外布局</span></div>
-      <div class="co-body"><ul>
-        <li><b>业务规模：</b>2025 年新能源业务收入 <b>236.85 亿元</b>（+16.5%，占集团 33.6%）；累计并网超 <b>29.3GW</b>、建成 80 余万座；毛利率约 8%、净利率 3-5%，渠道成本占比约 22%（高于行业 8-12%）</li>
-        <li><b>国银金租：</b>2026-10-23 <b>14.98 亿元</b>收购 12 省市资产包（京津渝闽桂冀豫苏赣川滇浙），年度第二大单笔，按账面净值定价</li>
-        <li><b>厦门金租：</b>战略合作，2024-2025 共同开发分布式户用光伏及储能 <b>3GW</b></li>
-        <li><b>华夏金租：</b>2020 年起「双租赁」长期合作（光伏+普惠金融+数字科技，22 年租赁期）；华夏金租户用余额 2025 年末超 530 亿，创维是其关键合作方之一</li>
-        <li><b>工银金租 / 中银金租：</b>2025 年 7 月、8 月先后座谈，计划创新户用合作模式（尚未见落地规模披露）</li>
-        <li><b>海外：</b>2025-07 宣布与工行泰国及新能源基金合作启动 <b>5 亿美元清洁能源基金</b>加速东南亚布局；拟于海口发行「自贸港光伏碳中和 ABS」拟 30 亿元（底层为东南亚 1GW 电站 10 年电费收益权）——<b>目前仍属规划/意向阶段，无挂牌记录</b></li>
-      </ul></div>
-    </div>
-
-    <div class="co-item">
-      <div class="co-head"><span class="co-name">TCL 光伏科技</span><span class="co-ticker">TCL 电子 01070.HK（披露载体，母公司口径）</span><span class="co-hot">全国首单 SPV 户用经营租赁</span></div>
-      <div class="co-body"><ul>
-        <li><b>业务规模：</b>2025 年 TCL 电子光伏收入 <b>210.63 亿港元</b>（+63.6%，含工商业与海外的合并口径，无户用拆分）；截至 2026-06 末工商业签约超 600 个项目 / 3.5GW，户用累计服务用户超 30 万</li>
-        <li><b>交银金租：</b>2025-01 落地<b>全国首单 SPV 架构户用光伏经营租赁</b>，投放 <b>1 亿元</b>（SPV 设于天津东疆；电站位于广东、广西、湖南，惠及约 20 个村 1,500 余户）；2025-08 与 2025-09（临港）再度落地。交银金租户用经营租赁资产余额逾 100 亿元、覆盖农户超 17 万户，TCL 与创维为其关键合作方</li>
-        <li><b>参照跟踪（非持牌）：</b>茅台租赁 2025-10 首次集中走访创维光伏与 TCL 光伏科技，明确「融资租赁 + 资产持有」方向</li>
-        <li><b>海外：</b>TCL 电子光伏收入含海外业务，未披露与金租的海外合作专项数据</li>
-      </ul></div>
-    </div>
-
-    <div class="co-item">
-      <div class="co-head"><span class="co-name">美的新能源（合康）</span><span class="co-ticker">合康新能 300048.SZ</span><span class="co-hot">单一金租深度绑定 + 担保敞口偏大</span></div>
-      <div class="co-body"><ul>
-        <li><b>华融金租：</b>唯一主力合作方。2024-12 首签《业务合作协议》，至 2026 年已续签<b>补充协议一至五</b>、增量业务持续加码；合康新能/美康电力为 25 年全部运维与发电量补偿提供连带保证，并<b>「无条件接受续约」</b></li>
-        <li><b>担保敞口：</b>截至 2025-11 实际担保余额 <b>24.51 亿元</b>（占净资产 143.93%）、担保总额度 58.5 亿元；美康电力 2026Q1 资产负债率 94.22%、涉诉金额 8,087.51 万元——<b>担保敞口相对公司体量偏大，需持续跟踪</b></li>
-        <li><b>皖江金租：</b>2026-01 签约（WJ2025030202101）；此前 2025-10 与安徽交控集团、皖江金租签战略协议，由户用扩展至「交通+新能源」、微电网、虚拟电厂，双方已完成首批绿证申请与绿电交易</li>
-      </ul></div>
-    </div>
-
-    <div class="co-item">
-      <div class="co-head"><span class="co-name">海尔新能源</span><span class="co-ticker">海尔集团 · 青岛海尔绿色能源科技（上市辅导备案中）</span><span class="co-hot">ABS 储架创新</span></div>
-      <div class="co-body"><ul>
-        <li><b>业务规模：</b>业务覆盖 30 多省、2,000 多个区县、用户超 <b>25 万</b>；2025 年 A 轮超 7 亿元（国投创益、昆仑资本等）、2026-01 B 轮超 10 亿元；2025-12-31 青岛证监局上市辅导备案（辅导机构国泰海通）；2025-12 获评全球独角兽</li>
-        <li><b>金租端：</b><b>无公开大单披露</b>——资金通道以 ABS 为主，与天合富家同获太保资产支持</li>
-        <li><b>ABS：</b>太保资产-国泰海通-海尔新能源碳中和绿色持有型不动产 ABS（乡村振兴），申报 <b>50 亿元储架</b>，2026-07-27 深交所受理、<b>12-03 过审</b>（历时 129 天）——新规后新能源首单储架式机构间 REITs、深交所同品类申报规模最大；首期装入户用光伏，后续储备风电与工商业，计划明年分批发行、滚动扩募</li>
-        <li><b>增量能力：</b>已在山东、广东、广西、安徽取得虚拟电厂运营资质；山东聚合 8.7MW 工商业分布式参与现货交易，度电增收 0.2 元</li>
-      </ul></div>
-    </div>
-
-    <div class="co-item">
-      <div class="co-head"><span class="co-name">阳光新能源</span><span class="co-ticker">阳光电源 300274.SZ 旗下</span><span class="co-hot">以银行渠道为主、金租偏弱</span></div>
-      <div class="co-body"><ul>
-        <li><b>户用资金通道：</b>2025-06-11 与<b>工商银行</b>签约发布「惠阳光 2.0」（0 首付、一键申请）——属银行消费信贷/场景贷，<b>非持牌金租</b>；户用端持牌金租合作（苏银/工银/农银等）<b>无公开规模披露</b></li>
-        <li><b>工商业端：</b>与<b>永赢金租</b>（宁波银行旗下）合作「阳光租」，累计为 500 多家企业提供资金超 17 亿元（以工商业为主）</li>
-        <li><b>ABS：</b>4.09 亿元机构间 REIT 已受理（中信建投参与）；2026-03 设立安徽区域 10 亿元电站资产投资平台（工商业，200kW 起投）</li>
-        <li><b>判读：</b>在持牌金租阵线上明显落后于天合、正泰、创维，主要靠银行零售金融与自有资产平台支撑周转</li>
-      </ul></div>
-    </div>
-
-    <div class="co-item">
-      <div class="co-head"><span class="co-name">昱德（固德威）</span><span class="co-ticker">固德威 688390.SH 持股 70%</span><span class="co-hot">体量小、条款重</span></div>
-      <div class="co-body"><ul>
-        <li><b>业务规模：</b>固德威昱德新能源为固德威户用租赁业务载体；规模数据未单独披露（母公司报表口径）</li>
-        <li><b>国银金租：</b>户用经营性租赁——昱德向国银金租<b>出售已并网电站</b>并提供运维，国银金租再出租给承租人；昱德提供差额补足（担保额度不超过 999.20 万元），承租人为灌云国昱、扬州国江昱等 6 家项目公司（2026-08 公告）。条款含<b>回购安排：承租人逾期时昱德须限期受让该笔租赁资产</b></li>
-        <li><b>华夏金租：</b>工商业经营性租赁，保证金 + 差额补足合计不超过 5,000 万元</li>
-        <li><b>山东通达金租：</b>早期售后回租（伏租新能源为承租人），固德威最高额担保 1,300 万元</li>
-        <li><b>担保敞口：</b>对外担保总额 18.43 亿元（占净资产 64.12%），2026-08 已调减 14.60 亿元</li>
-      </ul></div>
-    </div>
+    <div class="doc-title"><span class="idx">03</span>平台公司 × 租赁公司合作明细 · By Platform</div>
+    <div class="doc-sub">选项式浏览：点选平台查看其全部租赁合作方（金租 + 商租），显示合作规模、合作模式、主要商务条款与会计出表风险。<b>天合富家按数据纪律仅记录合作总规模（MW / 金额），商务条款与价格不予记录</b>；「渠道信息」类数据为老丁提供（2026-12-05 时点），已标来源徽标。</div>
+    <div class="pills" id="platPills"></div>
+    <div id="platCards"></div>
   </div>
 
-  <!-- 04 重点金租跟踪 -->
+  <!-- 04 租赁公司维度交互明细 -->
+  <div class="doc-section" id="sec-lessors">
+    <div class="doc-title"><span class="idx">04</span>租赁公司 × 平台公司合作明细 · By Lessor</div>
+    <div class="doc-sub">选项式浏览：点选租赁公司查看其全部平台合作方，字段与 03 节一致。金租 / 商租分列，全部点击「全部」。</div>
+    <div class="pills" id="lessorPills"></div>
+    <div id="lessorCards"></div>
+  </div>
+
+  <!-- 05 重点租赁公司名单 -->
   <div class="doc-section" id="sec-leasing">
-    <div class="doc-title"><span class="idx">04</span>持牌金租前 30 重点跟踪 · Top 30 Leasing Companies</div>
-    <div class="doc-sub">资产规模为 2025 年末年报口径（亿元）；净利同比为年报披露值。第 1-16 名数据完整披露；第 17-30 名部分机构无公开总资产，为定性排序而非精确排名（详见附录 A）。</div>
-    <div class="kpi-grid">
-      <div class="kpi k1"><div class="kpi-label">千亿级金租公司</div><div class="kpi-value">17<em>家</em></div><div class="kpi-note">2026-06 末 · 合计超 3.7 万亿元</div></div>
-      <div class="kpi k2"><div class="kpi-label">行业总资产（2025 年末）</div><div class="kpi-value">5.23<em>万亿元</em></div><div class="kpi-note">同比 +7.89% · 64 家口径</div></div>
-      <div class="kpi k3"><div class="kpi-label">行业直租资产占比</div><div class="kpi-value">39.74<em>%</em></div><div class="kpi-note">2026 年监管目标 50%</div></div>
-    </div>
+    <div class="doc-title"><span class="idx">05</span>重点租赁公司跟踪名单 · Leasing Roster</div>
+    <div class="doc-sub">金租前 30 按 2025 年末资产规模；商租为重点参照跟踪。本期新增字段：新能源领域资产投放占比（绝大多数机构无公开披露，标「未披露」；老丁提供数据单独标注）。</div>
+
     <div class="chart-card">
       <div class="chart-title">金租千亿俱乐部前 16 名资产规模（2025 年末，亿元）</div>
       <div class="chart-desc">年报口径 · 2026-06 末中银金租破千亿后俱乐部扩至 17 家</div>
       <div class="chart-box"><canvas id="chAssets"></canvas></div>
     </div>
+
+    <div class="doc-title" style="font-size:19px;margin-top:8px"><span class="idx">5.1</span>持牌金租前 30</div>
     <div class="prov-scroll-hint">表格较宽，可横向滚动 →</div>
     <div class="prov-wrap">
       <table class="prov-tbl">
-        <colgroup><col style="width:5%"><col style="width:13%"><col style="width:13%"><col style="width:14%"><col style="width:11%"><col style="width:44%"></colgroup>
+        <colgroup><col style="width:5%"><col style="width:12%"><col style="width:12%"><col style="width:13%"><col style="width:10%"><col style="width:14%"><col style="width:34%"></colgroup>
         <thead>
-          <tr><th>排名</th><th>公司</th><th>背景</th><th>2025 末资产</th><th>2025 净利</th><th>户用分布式动态（口径见正文）</th></tr>
+          <tr><th>排名</th><th>公司</th><th>背景</th><th>2025 末资产</th><th>2025 净利</th><th>新能源投放占比</th><th>户用分布式动态</th></tr>
         </thead>
         <tbody>
-          <tr><td class="num">1</td><td class="co-cell">交银金租</td><td>交通银行</td><td class="num">4,562.9</td><td class="num">45.9</td><td>户用<b>累计投放超 200 亿、经营租赁余额逾 100 亿、农户超 17 万户</b>；全国首单 SPV 户用经营租赁（TCL）；与 TCL、创维深度合作；发行全国首单非银机构乡村振兴绿色金融债</td></tr>
-          <tr><td class="num">2</td><td class="co-cell">国银金租</td><td>国开行 · 01606.HK</td><td class="num">4,334.7</td><td class="num">50.3</td><td>2026 年 6 笔户用收购 <b>76.89 亿 / 17 省</b>（天合 48.46、创维 14.98、正泰 13.45），近一年约 89 亿；2026H1 能源租赁资产 1,150.7 亿（+20.6%）；绿色能源装机 25.48GW（2026-06 末，光伏 13.51GW）</td></tr>
-          <tr><td class="num">3</td><td class="co-cell">工银金租</td><td>工商银行</td><td class="num">4,083.2</td><td class="num">20.1</td><td>注册资本 2025-10 增至 <b>330 亿</b>（行业纪录）；与创维光伏 2025-07 座谈计划创新户用合作（未见落地规模）</td></tr>
-          <tr><td class="num">4</td><td class="co-cell">招银金租</td><td>招商银行</td><td class="num">3,253.0</td><td class="num">44.1</td><td>与正泰安能多笔合作（廊坊正文泰 1 亿、秦皇岛正青泰 6,000 万等）；2022 年提出分布式光伏「招银金租解决方案」小单创新模式；2026H1 资产 3,662 亿（+12.6%）但净利同比 -42.4%</td></tr>
-          <tr><td class="num">5</td><td class="co-cell">华夏金租</td><td>华夏银行</td><td class="num">2,014.5</td><td class="num">30.6</td><td><b>户用光伏业务余额超 530 亿（2025 年报，行业最大存量）</b>；绿色租赁余额 985.79 亿、占租赁资产 53%；覆盖超 5 万个农村、40 余万座户用电站；创维「双租赁」（22 年租期）+ 昱德工商业经营租赁</td></tr>
-          <tr><td class="num">6</td><td class="co-cell">建信金租</td><td>建设银行</td><td class="num">1,854.5</td><td class="num">30.9</td><td><b>与上述八家平台的户用合作无公开披露</b>（网络流传说法未获证实，附录 A-4）</td></tr>
-          <tr><td class="num">7</td><td class="co-cell">华融金租</td><td>中信集团控股（中信银行管理）</td><td class="num">1,769.0</td><td class="num">未披露</td><td>合康新能唯一主力（2024-12 首签、补充协议一至五）；正泰安能项目公司担保项下多笔；2026-10 与禾迈股份 10 亿户用合作<b>终止</b>（仅落地 1.62 亿）；2025 年资产 +27.0%</td></tr>
-          <tr><td class="num">8</td><td class="co-cell">民生金租</td><td>民生银行</td><td class="num">1,741.0</td><td class="num">未披露</td><td>户用光伏无公开投放披露</td></tr>
-          <tr><td class="num">9</td><td class="co-cell">浦银金租</td><td>浦发银行</td><td class="num">1,709.5</td><td class="num">17.1</td><td>户用「浦惠租」累计投放 <b>超 260 亿</b>（2026-03）、22 省、20 余万农户、点绿 11.42GW；正泰安能项目公司担保多笔；2026Q1 资产破 1,700 亿</td></tr>
-          <tr><td class="num">10</td><td class="co-cell">江苏金租</td><td>600901.SH（唯一 A 股上市金租）</td><td class="num">1,608.9</td><td class="num">32.5</td><td>户用累计投放 <b>60 亿 / 8 万+农户</b>（2021 年起）；单户授信 + 整县推进；正泰安能、天合富家项目公司多笔担保合作</td></tr>
-          <tr><td class="num">11</td><td class="co-cell">光大金租</td><td>光大集团</td><td class="num">1,592.4</td><td class="num">21.1</td><td>户用光伏无公开投放披露</td></tr>
-          <tr><td class="num">12</td><td class="co-cell">永赢金租</td><td>宁波银行</td><td class="num">1,585.8</td><td class="num">30.1</td><td>工商业分布式「阳光租」与阳光新能源合作，累计 500+ 企业 / 超 17 亿元（以工商业为主）</td></tr>
-          <tr><td class="num">13</td><td class="co-cell">兴业金租</td><td>兴业银行</td><td class="num">1,510.9</td><td class="num">24.1</td><td><b>全国首单户用光伏机构间 REITs 唯一外部资金方</b>：底层 10 省 2.8 万+电站、总融资 30.37 亿（REITs 募集 12.15 亿 + 兴业金租融资 18.22 亿，2026-02）；正泰安能禹城泰欧 2.54 亿</td></tr>
-          <tr><td class="num">14</td><td class="co-cell">苏银金租</td><td>江苏银行</td><td class="num">1,482.7</td><td class="num">30.3</td><td>与正泰安能（浙江某公司）2023 年起合作，<b>累计投放超 55.53 亿 / 1.88GW / 5.5 万农户</b>（2026-05 通稿）</td></tr>
-          <tr><td class="num">15</td><td class="co-cell">中信金租</td><td>中信银行</td><td class="num">1,220.5</td><td class="num">15.1</td><td>户用<b>累计投放 276 亿 / 30 万+农户 / 27 省 237 地市</b>（2026-03），四年从 3.5 亿增长至 276 亿；首创<b>基金模式</b>（2024-06）已被同业复制；与正泰安能 25 年差额补足条款；2025 年资产 +46.3%、净利 +60.9%</td></tr>
-          <tr><td class="num">16</td><td class="co-cell">农银金租</td><td>农业银行</td><td class="num">1,125.9</td><td class="num">8.5</td><td>与平台户用合作无公开披露（仅通过农行—国家绿色发展基金—正泰安能股权链间接相关）</td></tr>
-          <tr><td class="num">17</td><td class="co-cell">中银金租</td><td>中国银行</td><td class="num">878.9→1,019.5</td><td class="num">—</td><td>2026-06 末破千亿（第 17 家）；与创维光伏 2025-08 座谈（未落地披露）</td></tr>
-          <tr><td class="num">18</td><td class="co-cell">浙银金租</td><td>浙商银行</td><td class="num">904.0</td><td class="num">12.9</td><td>正泰安能项目公司多笔担保（咸阳瑞光泰 1,346 万等）；2025-11 增资至 47 亿</td></tr>
-          <tr><td class="num">19</td><td class="co-cell">信达金租</td><td>信达资产</td><td class="num">约 820（26H1）</td><td class="num">—</td><td>户用光伏无公开投放披露</td></tr>
-          <tr><td class="num">20</td><td class="co-cell">昆仑金租</td><td>中石油</td><td class="num">约 820（26H1）</td><td class="num">—</td><td>户用光伏无公开投放披露</td></tr>
-          <tr><td class="num">21</td><td class="co-cell">徽银金租</td><td>徽商银行</td><td class="num">799.3</td><td class="num">—</td><td>观察：无户用公开披露</td></tr>
-          <tr><td class="num">22</td><td class="co-cell">渝农商金租</td><td>渝农商行</td><td class="num">773.3</td><td class="num">—</td><td>观察：累计投放超 2,295 亿，无户用分项</td></tr>
-          <tr><td class="num">23</td><td class="co-cell">邦银金租</td><td>中原银行</td><td class="num">约 818.8（合并后）</td><td class="num">—</td><td>2026 年吸收合并洛银金租；观察</td></tr>
-          <tr><td class="num">24</td><td class="co-cell">重庆鈊渝金租</td><td>重庆系</td><td class="num">574.8</td><td class="num">—</td><td>观察：无户用公开披露</td></tr>
-          <tr><td class="num">25</td><td class="co-cell">山东通达金租</td><td>山东系</td><td class="num">402.6</td><td class="num">—</td><td>固德威昱德早期售后回租合作（最高额担保 1,300 万）；获 2026 金鼎奖「绿色租赁领军企业」</td></tr>
-          <tr><td class="num">26</td><td class="co-cell">洛银金租</td><td>中原银行</td><td class="num">约 271（26Q1）</td><td class="num">—</td><td>已被邦银金租吸收合并，将注销法人资格（名单校准时移出）</td></tr>
-          <tr><td class="num">27</td><td class="co-cell">青岛青银金租</td><td>青岛银行</td><td class="num">211.2</td><td class="num">—</td><td>观察：无户用公开披露</td></tr>
-          <tr><td class="num">28</td><td class="co-cell">江西金租</td><td>江西系</td><td class="num">92.2</td><td class="num">—</td><td>观察：基数小、增速超 10%</td></tr>
-          <tr><td class="num">29</td><td class="co-cell">外贸金租</td><td>五矿资本（已合并中车金租）</td><td class="num">未披露</td><td class="num">9.8</td><td>产业系代表；2025 年营收 -11.8%、净利 -22.5%；观察</td></tr>
-          <tr><td class="num">30</td><td class="co-cell">江南金租</td><td>无锡系</td><td class="num">未披露</td><td class="num">10.1</td><td>2025 年净利 +22.95%；观察</td></tr>
+          <tr><td class="num">1</td><td class="co-cell">交银金租</td><td>交通银行</td><td class="num">4,562.9</td><td class="num">45.9</td><td>未披露</td><td>户用累计投放超 200 亿、经营租赁余额逾 100 亿、农户超 17 万户；全国首单 SPV 户用经营租赁（TCL）；与 TCL、创维深度合作；阳光 EPC 已过会（渠道信息）</td></tr>
+          <tr><td class="num">2</td><td class="co-cell">国银金租</td><td>国开行 · 01606.HK</td><td class="num">4,334.7</td><td class="num">50.3</td><td>绿色能源资产 1,150.7 亿 / 总资产约 26%（2026H1，推算占比）</td><td>2026 年 6 笔户用收购 76.89 亿 / 17 省（天合 48.46、创维 14.98、正泰 13.45），近一年约 89 亿；绿色能源装机 25.48GW</td></tr>
+          <tr><td class="num">3</td><td class="co-cell">工银金租</td><td>工商银行</td><td class="num">4,083.2</td><td class="num">20.1</td><td>未披露</td><td>注册资本 2025-10 增至 330 亿（行业纪录）；渠道信息：与天合洽谈 1.0GW、创维 1.0GW、TCL 1.0GW</td></tr>
+          <tr><td class="num">4</td><td class="co-cell">招银金租</td><td>招商银行</td><td class="num">3,253.0</td><td class="num">44.1</td><td>未披露</td><td>正泰安能多笔；渠道信息：正泰 1.8GW、天合洽谈 1.0GW、创维 0.2GW、TCL 1GW、美的 0.2GW、海尔 0.7GW</td></tr>
+          <tr><td class="num">5</td><td class="co-cell">华夏金租</td><td>华夏银行</td><td class="num">2,014.5</td><td class="num">30.6</td><td><b>绿色租赁 985.79 亿 / 总资产 53%</b>（年报口径，新能源为主）</td><td>户用光伏业务余额超 530 亿（行业最大存量）；绿色租赁覆盖 5 万+农村、40 万+座户用电站；创维双租赁、昱德工商业</td></tr>
+          <tr><td class="num">6</td><td class="co-cell">建信金租</td><td>建设银行</td><td class="num">1,854.5</td><td class="num">30.9</td><td>未披露</td><td>与八家平台户用合作无公开披露</td></tr>
+          <tr><td class="num">7</td><td class="co-cell">华融金租</td><td>中信集团控股</td><td class="num">1,769.0</td><td class="num">未披露</td><td>未披露</td><td>合康唯一主力（担保余额 24.51 亿）；禾迈 10 亿合作终止；渠道信息：天合洽谈 0.3GW、正泰 0.8GW、TCL/美的/海尔 0.3+GW</td></tr>
+          <tr><td class="num">8</td><td class="co-cell">民生金租</td><td>民生银行</td><td class="num">1,741.0</td><td class="num">未披露</td><td>未披露</td><td>渠道信息：天合洽谈 0.3GW、正泰洽谈 0.6GW、美的洽谈 0.2GW</td></tr>
+          <tr><td class="num">9</td><td class="co-cell">浦银金租</td><td>浦发银行</td><td class="num">1,709.5</td><td class="num">17.1</td><td>户用「浦惠租」260 亿 / 总资产约 15%（推算）</td><td>浦惠租累计超 260 亿 / 22 省 / 20 余万农户；正泰安能多笔</td></tr>
+          <tr><td class="num">10</td><td class="co-cell">江苏金租</td><td>600901.SH</td><td class="num">1,608.9</td><td class="num">32.5</td><td>未披露</td><td>户用累计 60 亿 / 8 万+农户；正泰安能、天合富家整县推进</td></tr>
+          <tr><td class="num">11</td><td class="co-cell">光大金租</td><td>光大集团</td><td class="num">1,592.4</td><td class="num">21.1</td><td>未披露</td><td>户用无公开披露</td></tr>
+          <tr><td class="num">12</td><td class="co-cell">永赢金租</td><td>宁波银行</td><td class="num">1,585.8</td><td class="num">30.1</td><td>未披露</td><td>阳光租与阳光新能源合作，500+ 企业 / 超 17 亿（工商业为主）</td></tr>
+          <tr><td class="num">13</td><td class="co-cell">兴业金租</td><td>兴业银行</td><td class="num">1,510.9</td><td class="num">24.1</td><td>未披露</td><td>首单户用机构间 REITs 唯一外部资金方（18.22 亿融资）；正泰禹城泰欧 2.54 亿</td></tr>
+          <tr><td class="num">14</td><td class="co-cell">苏银金租</td><td>江苏银行</td><td class="num">1,482.7</td><td class="num">30.3</td><td>未披露</td><td>正泰安能累计 55.53 亿 / 1.88GW / 5.5 万农户</td></tr>
+          <tr><td class="num">15</td><td class="co-cell">中信金租</td><td>中信银行</td><td class="num">1,220.5</td><td class="num">15.1</td><td>户用 276 亿 / 总资产约 23%（推算）</td><td>户用累计 276 亿 / 30 万+农户 / 27 省；基金模式首创；正泰 25 年差额补足</td></tr>
+          <tr><td class="num">16</td><td class="co-cell">农银金租</td><td>农业银行</td><td class="num">1,125.9</td><td class="num">8.5</td><td>未披露</td><td>与平台户用合作无公开披露</td></tr>
+          <tr><td class="num">17</td><td class="co-cell">中银金租</td><td>中国银行</td><td class="num">878.9→1,019.5</td><td class="num">—</td><td>未披露</td><td>渠道信息：天合已合作 0.2GW、美的批复 0.3GW；与创维座谈未落地</td></tr>
+          <tr><td class="num">18</td><td class="co-cell">浙银金租</td><td>浙商银行</td><td class="num">904.0</td><td class="num">12.9</td><td>未披露</td><td>正泰项目公司担保多笔；渠道信息：天合洽谈 1.0GW、创维 3.0GW、TCL 3.0GW</td></tr>
+          <tr><td class="num">19</td><td class="co-cell">信达金租</td><td>信达资产</td><td class="num">约 820（26H1）</td><td class="num">—</td><td>未披露</td><td>户用无公开披露</td></tr>
+          <tr><td class="num">20</td><td class="co-cell">昆仑金租</td><td>中石油</td><td class="num">约 820（26H1）</td><td class="num">—</td><td>未披露</td><td>户用无公开披露</td></tr>
+          <tr><td class="num">21</td><td class="co-cell">徽银金租</td><td>徽商银行</td><td class="num">799.3</td><td class="num">—</td><td>未披露</td><td>观察：无户用公开披露</td></tr>
+          <tr><td class="num">22</td><td class="co-cell">渝农商金租</td><td>渝农商行</td><td class="num">773.3</td><td class="num">—</td><td>未披露</td><td>观察：无户用分项</td></tr>
+          <tr><td class="num">23</td><td class="co-cell">邦银金租</td><td>中原银行</td><td class="num">约 818.8（合并后）</td><td class="num">—</td><td>未披露</td><td>吸收合并洛银金租；观察</td></tr>
+          <tr><td class="num">24</td><td class="co-cell">重庆鈊渝金租</td><td>重庆系</td><td class="num">574.8</td><td class="num">—</td><td>未披露</td><td>观察</td></tr>
+          <tr><td class="num">25</td><td class="co-cell">山东通达金租</td><td>山东系</td><td class="num">402.6</td><td class="num">—</td><td>未披露</td><td>固德威昱德售后回租；绿色租赁奖项</td></tr>
+          <tr><td class="num">26</td><td class="co-cell">洛银金租</td><td>中原银行</td><td class="num">约 271（26Q1）</td><td class="num">—</td><td>—</td><td>已被邦银金租吸收合并，将注销（下期名单移出）</td></tr>
+          <tr><td class="num">27</td><td class="co-cell">青岛青银金租</td><td>青岛银行</td><td class="num">211.2</td><td class="num">—</td><td>未披露</td><td>观察</td></tr>
+          <tr><td class="num">28</td><td class="co-cell">江西金租</td><td>江西系</td><td class="num">92.2</td><td class="num">—</td><td>未披露</td><td>观察</td></tr>
+          <tr><td class="num">29</td><td class="co-cell">长江联合金租</td><td>湖北系（老丁确认纳入）</td><td class="num">未披露</td><td class="num">—</td><td>未披露</td><td><span class="badge b-weekly">渠道</span> 2026-12-03 总裁徐琰拜访头部平台：9.88 亿户用资产包洽谈中、目标户用规模进入行业前三；自报直租约束下年末小额投放起步（规模类信息，老丁提供）</td></tr>
+          <tr><td class="num">30</td><td class="co-cell">外贸金租</td><td>五矿资本</td><td class="num">未披露</td><td class="num">9.8</td><td>未披露</td><td>观察（原第 29 位江南金租因长江联合金租入列顺延，名单季度校准）</td></tr>
         </tbody>
       </table>
+    </div>
+
+    <div class="doc-title" style="font-size:19px;margin-top:20px"><span class="idx">5.2</span>商业租赁公司（商租）重点参照名单 · 本期新增</div>
+    <div class="prov-wrap">
+      <table class="prov-tbl">
+        <colgroup><col style="width:14%"><col style="width:16%"><col style="width:22%"><col style="width:48%"></colgroup>
+        <thead>
+          <tr><th>公司</th><th>属性</th><th>规模体量</th><th>户用分布式动态</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="co-cell">越秀租赁</td><td>外商融资租赁（越秀资本旗下）· AAA</td><td>资产超 960 亿 · 累计投放超 2,900 亿 · 绿色投放超 1,500 亿</td><td><b>户用分布式管理装机 15.52GW / 55 万座（2025 年报，商租首位）</b>；2025 年新能源新增投放 126.89 亿；合作：纳晖新能源（海尔集团旗下）50 亿、东方日升 70 亿、晶科科技 80 亿、固德威旗下电乐多 100 亿；模式为融资租赁垫资+电费分成与直接收购并网电站并行；2026-01-23 到访电乐多深化合作</td></tr>
+          <tr><td class="co-cell">华能天成租赁</td><td>外商融资租赁</td><td>未披露</td><td>正泰安能多笔合作（单笔 4,620~5,500 万）</td></tr>
+          <tr><td class="co-cell">中建投租赁</td><td>央企融资租赁</td><td>未披露</td><td>与天津金建 2.9 亿收购晶科工商业电站（工商业参照）</td></tr>
+          <tr><td class="co-cell">茅台租赁</td><td>产业融资租赁</td><td>未披露</td><td>2025-10 走访创维光伏、TCL 光伏科技，明确「融资租赁 + 资产持有」方向</td></tr>
+          <tr><td class="co-cell">浙能（璞能）租赁</td><td>地方国企融资租赁</td><td>未披露</td><td>户用累计投放 12.59 亿 / 500MW+（2026-05 通稿）</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="chart-card" style="margin-top:16px">
+      <div class="chart-title">国银金租 2026 年内户用收购构成（6 笔合计 76.89 亿元）</div>
+      <div class="chart-desc">按卖方平台划分 · 逐笔公告加总 · 2026-02-28 至 2026-12-02</div>
+      <div class="chart-box sm"><canvas id="chGuoyin"></canvas></div>
     </div>
     <div class="callout">
-      <b>户用光伏领域「非持牌参照名单」：</b>华能天成融资租赁（正泰安能多笔，单笔 4,620-5,500 万）、茅台租赁（走访创维/TCL）、浙能（璞能）融资租赁（户用累计投放 12.59 亿 / 500MW+，2026-05）、中建投租赁（与天津金建 2.9 亿收购晶科工商业电站）。以上为商务部口径融资租赁公司，<b>不计入持牌金租排名</b>，仅作参照跟踪。
+      <b>户用活跃名单证据分级（金租 20 家 + 商租）：</b>● 合作确认（公告/公司通稿）：国银、交银、中信、华夏、苏银、招银、江苏、兴业、华融、浦银、永赢、浙银、北银、厦门、皖江、山东通达、中银（渠道合作 0.2GW 升级）；◐ 有披露/渠道信息：民生、工银、冀银（<b>本期新纳入</b>，洽谈 1.2GW）、长江联合金租（<b>本期新纳入</b>，老丁确认）；商租：越秀（●）、华能天成（●）、茅台（◐）、中建投（○）、浙能璞能（◐）。每季度校准，老丁可随时增删。
     </div>
   </div>
 
-  <!-- 05 户用活跃中小金租名单 -->
-  <div class="doc-section" id="sec-active">
-    <div class="doc-title"><span class="idx">05</span>户用分布式活跃中小金租名单（公示与校准机制） · Active List</div>
-    <div class="doc-sub">初始名单由本报告基于监管持牌名单、资产规模排名与户用领域公开合作证据确定；每季度校准一次，老丁可随时增删。「证据等级」：● 合作确认（有公告/公司通稿）｜◐ 有披露（公司官方口径）｜○ 观察（无户用公开披露）。</div>
-    <div class="prov-scroll-hint">表格较宽，可横向滚动 →</div>
-    <div class="prov-wrap">
-      <table class="prov-tbl">
-        <colgroup><col style="width:15%"><col style="width:9%"><col style="width:34%"><col style="width:42%"></colgroup>
-        <thead>
-          <tr><th>公司</th><th>证据</th><th>户用分布式公开证据</th><th>主要平台伙伴 / 备注</th></tr>
-        </thead>
-        <tbody>
-          <tr><td class="co-cell">厦门金租</td><td class="nw">●</td><td>与创维光伏战略合作，2024-2025 共同开发户用及储能 3GW</td><td>创维光伏（厦门农商银行发起设立）</td></tr>
-          <tr><td class="co-cell">皖江金租</td><td class="nw">●</td><td>2026-01 与合康新能签约；此前与安徽交控战略合作扩展户用+微电网+虚拟电厂</td><td>美的新能源（合康）；另有棒杰股份租金违约涉 8,081 万（风险事件）</td></tr>
-          <tr><td class="co-cell">山东通达金租</td><td class="nw">●</td><td>固德威昱德售后回租合作；绿色租赁奖项</td><td>固德威（昱德）</td></tr>
-          <tr><td class="co-cell">湖北金租</td><td class="nw">◐</td><td>「联合收购 3.0」户用电站收购模式（行业媒体口径）</td><td>待核实具体交易对手</td></tr>
-          <tr><td class="co-cell">浙银金租</td><td class="nw">●</td><td>正泰安能项目公司多笔担保合作</td><td>正泰安能</td></tr>
-          <tr><td class="co-cell">北银金租</td><td class="nw">●</td><td>正泰安能项目公司多笔担保合作（濮阳宾泰 4,500-5,400 万等）</td><td>正泰安能</td></tr>
-          <tr><td class="co-cell">兴业金租</td><td class="nw">●</td><td>首单户用机构间 REITs 唯一外部资金方（18.22 亿融资）</td><td>太保资产 REITs 结构 + 正泰安能</td></tr>
-          <tr><td class="co-cell">中信金租</td><td class="nw">●</td><td>户用累计 276 亿 / 30 万户，基金模式首创</td><td>正泰安能（25 年差额补足）等多家</td></tr>
-          <tr><td class="co-cell">华夏金租</td><td class="nw">●</td><td>户用余额超 530 亿（行业最大存量）</td><td>创维光伏（双租赁）、昱德（工商业）</td></tr>
-          <tr><td class="co-cell">国银金租</td><td class="nw">●</td><td>近一年户用收购约 89 亿（买断模式）</td><td>天合富家、正泰安能、创维光伏、昱德</td></tr>
-          <tr><td class="co-cell">交银金租</td><td class="nw">●</td><td>户用余额逾 100 亿 / 17 万农户</td><td>TCL 光伏科技（SPV 首单）、创维光伏</td></tr>
-          <tr><td class="co-cell">浦银金租</td><td class="nw">◐</td><td>浦惠租累计超 260 亿 / 20 万农户</td><td>多家产业链龙头（未逐一披露）+ 正泰安能</td></tr>
-          <tr><td class="co-cell">苏银金租</td><td class="nw">●</td><td>55.53 亿 / 1.88GW / 5.5 万农户</td><td>正泰安能</td></tr>
-          <tr><td class="co-cell">招银金租</td><td class="nw">●</td><td>正泰安能多笔（廊坊正文泰 1 亿等）</td><td>正泰安能</td></tr>
-          <tr><td class="co-cell">江苏金租</td><td class="nw">●</td><td>户用累计 60 亿 / 8 万+农户，整县推进</td><td>正泰安能、天合富家</td></tr>
-          <tr><td class="co-cell">华融金租</td><td class="nw">●</td><td>合康 24.51 亿担保余额；禾迈合作终止（风险事件）</td><td>美的新能源（合康）、正泰安能、原禾迈股份</td></tr>
-          <tr><td class="co-cell">永赢金租</td><td class="nw">●</td><td>阳光租 17 亿（工商业为主）</td><td>阳光新能源</td></tr>
-          <tr><td class="co-cell">工银金租</td><td class="nw">○</td><td>与创维 2025-07 座谈、计划创新户用合作</td><td>创维光伏（待落地）</td></tr>
-          <tr><td class="co-cell">中银金租</td><td class="nw">○</td><td>与创维 2025-08 座谈</td><td>创维光伏（待落地）</td></tr>
-          <tr><td class="co-cell">建信金租 / 农银金租</td><td class="nw">○</td><td>与八家平台户用合作无公开披露（网传说法未证实）</td><td>持续观察，证实后升级证据等级</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="callout info">
-      <b>校准机制：</b>① 每季度首期报告复核名单——以金融监管总局最新法人名单为准增删持牌主体（邦银合并洛银后移出洛银、不达标机构若被吊销则移出）；② 证据等级随披露升级：○→◐→●；③ 出现重大风险事件（违约、终止合作、被吊销）单独标注；④ 老丁在对话中点名增删即生效，下期公示。
-    </div>
-  </div>
-
-  <!-- 06 ABS / 机构间 REITs 专题 -->
+  <!-- 06 ABS -->
   <div class="doc-section" id="sec-abs">
     <div class="doc-title"><span class="idx">06</span>ABS / 机构间 REITs 一览 · Securitization</div>
     <div class="prov-scroll-hint">表格较宽，可横向滚动 →</div>
@@ -736,22 +598,21 @@ details.fold .callout { border: none; background: transparent; padding: 10px 0 0
         </thead>
         <tbody>
           <tr><td class="co-cell">天合富家</td><td>太保资产—天合富家碳中和绿色持有型不动产 ABS（乡村振兴）</td><td class="nw">批复 30.45 / 实发 12.16 亿</td><td class="nw">2026-03-17 挂牌</td><td>全国首单户用分布式光伏权益型机构间 REITs；10 省 28,699 座 / 990.34MW / 约 25 年 / G1；太保资产任管理人并任基石投资人；管理层提出持续扩募滚动注入</td></tr>
-          <tr><td class="co-cell">正泰安能</td><td>财通—正泰安能碳中和绿色持有型不动产 ABS（乡村振兴）</td><td class="nw">66.62 亿</td><td class="nw">2026-08-03 受理 · 审核中</td><td>户用资产最大规模申报（创纪录）；被视为 IPO 撤回（2025-09）后的替代上市路径</td></tr>
-          <tr><td class="co-cell">海尔新能源</td><td>太保资产-国泰海通-海尔新能源碳中和绿色持有型不动产 ABS（乡村振兴）</td><td class="nw">50 亿储架</td><td class="nw">2026-12-03 过审（129 天）</td><td>新规后新能源首单「一次申报、分期发行」储架式；深交所同品类最大申报；首期户用打头，后续风电+工商业分批发行</td></tr>
+          <tr><td class="co-cell">正泰安能</td><td>财通—正泰安能碳中和绿色持有型不动产 ABS（乡村振兴）</td><td class="nw">66.62 亿</td><td class="nw">2026-08-03 受理 · 审核中</td><td>户用资产最大规模申报；被视为 IPO 撤回后的替代上市路径</td></tr>
+          <tr><td class="co-cell">海尔新能源</td><td>太保资产-国泰海通-海尔新能源碳中和绿色持有型不动产 ABS（乡村振兴）</td><td class="nw">50 亿储架</td><td class="nw">2026-12-03 过审（129 天）</td><td>新规后新能源首单储架式机构间 REITs；深交所同品类最大申报；首期户用打头，后续风电+工商业分批发行</td></tr>
           <tr><td class="co-cell">阳光新能源</td><td>机构间 REIT（中信建投参与）</td><td class="nw">4.09 亿</td><td class="nw">受理</td><td>另有 2026-03 安徽 10 亿元电站资产投资平台（工商业）</td></tr>
           <tr><td class="co-cell">创维光伏</td><td>自贸港光伏碳中和 ABS</td><td class="nw">拟 30 亿</td><td class="nw">规划 / 意向</td><td>底层为东南亚 1GW 电站 10 年电费收益权；无挂牌记录</td></tr>
         </tbody>
       </table>
     </div>
     <div class="callout info">
-      <b>市场背景：</b>2026-07-24 沪深交易所修订 ABS 指引正式定名「机构间 REITs」（平层、无外部增信、无强制回购、收益分配原则上不低于 90%、扩募不设间隔期）。截至 2026-11-22 全市场已发行 78 只 / 1,330.89 亿元，其中 2026 年以来 42 只 / 653.42 亿元；险资为最大买方（2025 年配置占比约 40-50%），存续期 15-25 年、分红免增值税。天合富家 REITs 结构中还有<b>兴业金租 18.22 亿元融资</b>参与——「金租持有 + REITs 退出」闭环首次跑通。
+      <b>市场背景：</b>2026-07-24 沪深交易所正式定名「机构间 REITs」（平层、无外部增信、无强制回购、收益分配原则上不低于 90%、扩募不设间隔期）。截至 2026-11-22 全市场已发行 78 只 / 1,330.89 亿元，其中 2026 年以来 42 只 / 653.42 亿元；险资为最大买方（配置占比约 40-50%）。天合富家 REITs 结构中还有<b>兴业金租 18.22 亿元融资</b>参与——「金租持有 + REITs 退出」闭环首次跑通。
     </div>
   </div>
 
-  <!-- 07 数据可靠性分级 -->
+  <!-- 07 可靠性 -->
   <div class="doc-section" id="sec-reliability">
     <div class="doc-title"><span class="idx">07</span>数据可靠性分级 · Reliability</div>
-    <div class="prov-scroll-hint">表格较宽，可横向滚动 →</div>
     <div class="prov-wrap">
       <table class="prov-tbl">
         <colgroup><col style="width:24%"><col style="width:12%"><col style="width:22%"><col style="width:42%"></colgroup>
@@ -759,57 +620,155 @@ details.fold .callout { border: none; background: transparent; padding: 10px 0 0
           <tr><th>数据项</th><th>等级</th><th>来源</th><th>口径说明</th></tr>
         </thead>
         <tbody>
-          <tr><td>国银金租收购金额与标的分布</td><td class="nw"><span class="badge b-official">公告</span></td><td>港交所披露易公告（01606.HK）</td><td>逐笔公告核对；年内合计 76.89 亿为行业媒体逐笔加总（与公告一致），「近 89 亿」含 2025-12-16 正泰 12.1 亿，两者口径不同均已标注</td></tr>
-          <tr><td>金租前 16 名资产 / 净利</td><td class="nw"><span class="badge b-official">年报</span></td><td>各金租年报 / 母行半年报 / 上市金租披露</td><td>2025 年末审计口径；跨期数据（2026-06）已单独标注，不可直接比较</td></tr>
-          <tr><td>金租第 17-30 名排序</td><td class="nw"><span class="badge b-estimate">估算</span></td><td>已披露数据 + 行业报告定性排序</td><td>非精确资产排名；部分机构仅有净利或合并后评估值</td></tr>
-          <tr><td>华夏 530 亿 / 中信 276 亿 / 交银 100 亿+ / 苏银 55.53 亿</td><td class="nw"><span class="badge b-confirmed">通稿</span></td><td>公司年报、官方通稿、监管局通报</td><td>各为不同时点存量/累计口径，不可互相比较</td></tr>
-          <tr><td>正泰安能 58GW / 创维 29.3GW / TCL 210.63 亿港元</td><td class="nw"><span class="badge b-official">财报</span></td><td>招股书 / 年报（与户用周报同源核实）</td><td>正泰为累计装机口径（含已售），创维为累计并网口径；TCL 为含工商业与海外的合并收入</td></tr>
-          <tr><td>天合富家 150 万户 / 海尔 25 万用户</td><td class="nw"><span class="badge b-confirmed">通稿</span></td><td>企业官方通稿</td><td>企业自报口径，无第三方验证；沿用并标注</td></tr>
-          <tr><td>建信 / 农银金租户用合作传闻</td><td class="nw"><span class="badge b-unknown">未证实</span></td><td>无一手来源</td><td>不采信；正文标注「无公开披露」</td></tr>
-          <tr><td>创维东南亚 ABS</td><td class="nw"><span class="badge b-estimate">规划</span></td><td>企业宣布</td><td>意向阶段、无挂牌记录，不作进度结论</td></tr>
+          <tr><td>国银金租收购金额与标的分布</td><td class="nw"><span class="badge b-official">公告</span></td><td>港交所披露易公告</td><td>逐笔公告核对；年内 6 笔 76.89 亿，「近 89 亿」含 2025-12-16 正泰 12.1 亿，口径分别标注</td></tr>
+          <tr><td>金租前 16 名资产 / 净利</td><td class="nw"><span class="badge b-official">年报</span></td><td>金租年报 / 母行财报</td><td>2025 年末审计口径；跨期数据单独标注</td></tr>
+          <tr><td>金租第 17-30 名排序</td><td class="nw"><span class="badge b-estimate">估算</span></td><td>已披露数据 + 定性排序</td><td>非精确排名；长江联合金租因老丁确认纳入列第 29 位，资产未披露</td></tr>
+          <tr><td>行业概览投资总量与租赁渗透</td><td class="nw"><span class="badge b-estimate">推算</span></td><td>官方装机 × 单瓦造价区间；头部机构披露加总</td><td>v1 推算框架，存在口径重叠与遗漏，逐期校准（见 01 节口径说明）</td></tr>
+          <tr><td>「渠道信息」类数据（矩阵 GW、9.88 亿资产包等）</td><td class="nw"><span class="badge b-weekly">渠道</span></td><td>老丁提供（2026-12-05 时点）</td><td>非公开渠道信息，仅规模类上报告；批次 1 矩阵行列加总已自洽校验；长江联合金租全称经老丁确认为「长江联合金融租赁」</td></tr>
+          <tr><td>越秀租赁 15.52GW / 55 万座</td><td class="nw"><span class="badge b-confirmed">财报</span></td><td>越秀资本 2025 年报（媒体转引核对）</td><td>越秀资本管理口径（含户用+工商业），非租赁投放口径</td></tr>
+          <tr><td>华夏 530 亿 / 中信 276 亿 / 交银 100 亿+ / 苏银 55.53 亿</td><td class="nw"><span class="badge b-confirmed">通稿</span></td><td>公司年报、官方通稿</td><td>各为不同时点存量/累计口径，不可互相比较</td></tr>
+          <tr><td>建信 / 农银金租户用合作传闻</td><td class="nw"><span class="badge b-unknown">未证实</span></td><td>无一手来源</td><td>不采信；正文标「无公开披露」</td></tr>
+          <tr><td>会计出表风险判断</td><td class="nw"><span class="badge b-estimate">分析</span></td><td>基于公开条款结构推导</td><td>03/04 节出表字段为分析判断（依据担保/回购/买断结构），非会计审计意见</td></tr>
         </tbody>
       </table>
     </div>
   </div>
 
-  <!-- 08 重点跟踪事项 -->
+  <!-- 08 重点跟踪 -->
   <div class="doc-section" id="sec-watchlist">
     <div class="doc-title"><span class="idx">08</span>重点跟踪事项 · Watchlist</div>
     <div class="co-body"><ul style="background:var(--bg-surface);border:1px solid var(--border);border-radius:10px;padding:18px 24px;box-shadow:0 1px 3px var(--shadow);">
-      <li><b>正泰安能 66.62 亿 ABS 审核进展</b>——户用最大申报，过审与否决定平台出表第二通道能否规模化</li>
-      <li><b>海尔 50 亿储架首期发行时点与规模</b>——首期入池电站数量、区域分布均未披露，关注深交所后续公告</li>
-      <li><b>国银金租后续收购节奏</b>——年内 6 笔后是否继续；工银、建信等大行系金租是否跟进买断模式</li>
-      <li><b>136 号文后各省机制电价竞价结果</b>对户用租赁收益模型的影响（联动户用周报的竞价跟踪）</li>
-      <li><b>禾迈股份 × 华融金租 10 亿合作终止</b>后的同类融资租赁（模式 A）收缩信号</li>
-      <li><b>中信集团华融金租 / 中信金租同业整合</b>承诺（5 年内解决）——若合并将改变名单结构</li>
-      <li><b>合康新能担保敞口</b>（余额占净资产 143.93%）与美康电力资产负债率 94.22% 的风险演化</li>
-      <li><b>光e宝电费划转暂停</b>的后续安排——零售租赁回款闭环能否重建</li>
+      <li><b>长江联合金租 9.88 亿资产包签约进展</b>——12-31 前签约目标、5000 万年末投放是否落地（渠道信息，老丁提供）</li>
+      <li><b>正泰安能 66.62 亿 ABS 审核进展</b>——过审与否决定平台出表第二通道能否规模化</li>
+      <li><b>海尔 50 亿储架首期发行时点与规模</b></li>
+      <li><b>国银金租后续收购节奏</b>——工银、建信等大行系是否跟进买断模式</li>
+      <li><b>越秀租赁户用资产运作</b>——15.52GW 管理装机的资产证券化/转让路径</li>
+      <li><b>136 号文后各省机制电价竞价结果</b>对户用租赁收益模型的影响</li>
+      <li><b>禾迈 × 华融 10 亿合作终止</b>后的模式 A 收缩信号</li>
+      <li><b>合康新能担保敞口</b>（余额占净资产 143.93%）风险演化</li>
+      <li><b>光e宝电费划转暂停</b>的后续安排</li>
     </ul></div>
+  </div>
+
+  <!-- 09 市场热点与要闻（移至后部） -->
+  <div class="doc-section" id="sec-highlights">
+    <div class="doc-title"><span class="idx">09</span>市场热点与要闻 · Market Highlights<span style="font-size:13px;color:var(--text-muted);font-weight:300">（附于报告后部 · 与户用周报互补，重复性内容以周报为准）</span></div>
+    <div class="hl-grid">
+      <div class="hl-card">
+        <div class="hl-head"><span class="hl-no">01</span><span class="hl-date">2026-12-02</span><span class="badge b-confirmed">公告</span></div>
+        <div class="hl-title">国银金租年内第六笔户用收购：12 亿元再购天合富家 12 省市资产包</div>
+        <div class="hl-metric"><span>12.0 亿元</span><span>12 省区市</span><span>年内 6 笔 76.89 亿元</span></div>
+        <ul class="hl-pts">
+          <li>买方国银金租（01606.HK），卖方上海天合富家能源有限公司</li>
+          <li>标的分布广东、江苏、浙江、安徽、江西、北京、河北、广西、云南、贵州、四川、重庆，对价参照标的账面净值</li>
+          <li>交易后以经营租赁出租给第三方承租人——金租从放款方转为资产持有人</li>
+        </ul>
+        <div class="hl-impl"><b>判读：</b>「头部平台开发 + 头部金租持有」分工固化，平台扩张依赖金租与险资的承接能力。</div>
+      </div>
+      <div class="hl-card">
+        <div class="hl-head"><span class="hl-no">02</span><span class="hl-date">2026-12-03</span><span class="badge b-official">交易所</span></div>
+        <div class="hl-title">海尔新能源 50 亿元储架式机构间 REITs 过审</div>
+        <div class="hl-metric"><span>50 亿元储架</span><span>129 天过审</span><span>首单储架式</span></div>
+        <ul class="hl-pts">
+          <li>新规后新能源领域首单「一次申报、分期发行」储架式机构间 REITs</li>
+          <li>首期装入户用光伏，后续储备风电、工商业，计划分批发行</li>
+        </ul>
+        <div class="hl-impl"><b>判读：</b>平台资金通道竞争从「找金租放款」升级为「建证券化平台」。</div>
+      </div>
+      <div class="hl-card">
+        <div class="hl-head"><span class="hl-no">03</span><span class="hl-date">2026-12-05</span><span class="badge b-weekly">渠道</span></div>
+        <div class="hl-title">渠道信息：某中小金租与头部平台就约 10 亿级户用资产包达成合作意向</div>
+        <div class="hl-metric"><span>9.88 亿元</span><span>12-31 签约目标</span><span>年末先期投放</span></div>
+        <ul class="hl-pts">
+          <li>目标户用合作规模进入行业前三；年末受直租监管指标约束分两期投放（规模类信息，老丁提供）</li>
+          <li>详见 05 节长江联合金租条目与 03 节天合富家卡片</li>
+        </ul>
+        <div class="hl-impl"><b>判读：</b>中小金租借资产包合作切入户用赛道，直租指标是普遍约束；行业资产包交易通道继续扩容。</div>
+      </div>
+    </div>
   </div>
 
   <!-- 附录 A -->
   <div class="doc-section appendix" id="sec-appendix">
     <div class="doc-title"><span class="idx">A</span>附录 A：本期数据缺口与使用限制</div>
     <details class="fold">
-      <summary>数据缺口与使用限制（8 条）· 点击展开</summary>
+      <summary>数据缺口与使用限制（10 条）· 点击展开</summary>
       <div class="fold-body">
         <ol class="gap-list">
-          <li><b>国银金租年内收购总额存在三个媒体口径</b>：5 笔 74.09 亿（光伏头条，截至 12-02 前五笔）/ 6 笔 76.89 亿（北极星，截至 12-02 含天合 12 亿）/ 近 89 亿（含 2025-12-16 正泰 12.1 亿）。本报告以逐笔公告加总为准：2026 年内 6 笔 76.89 亿，「近一年约 89 亿」单独标注口径。</li>
-          <li><b>工银金租 2025 年末总资产两个来源差 1.2 亿</b>（4,083.20 vs 4,084.43），表内取 4,083.2 并视为约数。</li>
-          <li><b>金租第 17-30 名为定性排序</b>：多数机构未披露完整总资产，部分仅有净利或合并后评估值（邦银 818.83 亿为 2026-03 末评估值，洛银 271 亿将被注销），不可作精确排名使用。</li>
-          <li><b>建信金租、农银金租与平台的户用合作传闻未获证实</b>：公开渠道查无实质投放或规模披露，正文一律标「无公开披露」，不采信网络说法。</li>
-          <li><b>平台公司月度业务规模无官方披露</b>：装机/用户规模沿用户用光伏周报已核实口径（财报 + 官方通稿），当月增量以公告与通稿的间接信号呈现。</li>
-          <li><b>华融金租、民生金租未披露 2025 年净利</b>，排名表标「未披露」。</li>
-          <li><b>华能天成、茅台租赁、浙能璞能、中建投租赁为融资租赁公司（非持牌金租）</b>：仅作参照跟踪，不进入持牌金租排名。</li>
-          <li><b>创维自贸港 ABS、湖北金租「联合收购 3.0」交易对手</b>等信息无一手文件，仅标注状态、不作进度判断。</li>
+          <li><b>国银金租年内收购总额存在三个媒体口径</b>：5 笔 74.09 亿 / 6 笔 76.89 亿 / 近 89 亿（含 2025-12-16 正泰 12.1 亿）。以逐笔公告加总为准：2026 年内 6 笔 76.89 亿，「近一年约 89 亿」单独标注。</li>
+          <li><b>工银金租 2025 年末总资产两来源差 1.2 亿</b>（4,083.20 vs 4,084.43），取 4,083.2 视为约数。</li>
+          <li><b>金租第 17-30 名为定性排序</b>：多数机构未披露完整总资产；长江联合金租资产规模未披露，排位仅为名单管理序号。</li>
+          <li><b>建信金租、农银金租与平台的户用合作传闻未获证实</b>，正文一律标「无公开披露」。</li>
+          <li><b>平台公司月度业务规模无官方披露</b>：装机/用户规模沿用已核实口径（财报+官方通稿）。</li>
+          <li><b>华融金租、民生金租、长江联合金租未披露 2025 年净利/资产</b>。</li>
+          <li><b>华能天成、茅台租赁、浙能璞能、中建投租赁、越秀租赁为融资租赁公司（非持牌金租）</b>：单独标注，不进入持牌排名。</li>
+          <li><b>行业概览的租赁渗透为推算</b>：官方无租赁渗透统计，单瓦造价取行业区间，头部披露加总存在重叠/遗漏，v1 框架逐期校准。</li>
+          <li><b>天合富家商务条款与价格按老丁纪律不予记录</b>：03 节天合卡片的条款字段仅保留公告级结构信息或标「不记录」；渠道信息仅规模类登记。</li>
+          <li><b>创维自贸港 ABS、湖北金租「联合收购 3.0」交易对手</b>无一手文件，仅标注状态。</li>
         </ol>
       </div>
     </details>
   </div>
 
+  <!-- 附录 B：数据节奏说明（移至末端） -->
+  <div class="doc-section appendix" id="sec-cadence">
+    <div class="doc-title"><span class="idx">B</span>附录 B：数据节奏说明 · Data Cadence</div>
+    <p class="doc-sub">正文数据来源与节奏分层说明，按老丁要求置于末端附注。</p>
+    <div class="cadence">
+      <table class="cadence-tbl">
+        <colgroup><col style="width:13%"><col style="width:27%"><col style="width:17%"><col style="width:43%"></colgroup>
+        <thead>
+          <tr><th>层级</th><th>来源</th><th>发布节奏</th><th>本期覆盖至 / 说明</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="badge b-official">官方</span></td>
+            <td>国家金融监督管理总局 · 银行业金融机构法人名单</td>
+            <td>半年更新</td>
+            <td>截至 2025-12-31 名单（2026-08-14 发布）：持牌金租 70 家（净减 1 家，西藏金租被吊销）；正常经营 65 家；银行业协会口径 64 家、总资产 5.23 万亿（+7.89%）。以监管名单 70 家为总池、正常经营 65 家为排名池</td>
+          </tr>
+          <tr>
+            <td><span class="badge b-official">官方</span></td>
+            <td>国家能源局 · 户用光伏装机</td>
+            <td>季度/半年度（含户用分项）</td>
+            <td><b>2026 前三季度</b>（11-16 发布）：户用新增 3,346.3 万千瓦、累计 24,525.8 万千瓦——01 节行业概览底数</td>
+          </tr>
+          <tr>
+            <td><span class="badge b-official">官方</span></td>
+            <td>港交所披露易 / 巨潮 / 交易所固收平台</td>
+            <td>实时 · 公告驱动</td>
+            <td>覆盖至 2026-12-05。国银金租公告逐笔核对至 12-02；海尔 50 亿储架 12-03 过审；正泰安能 66.62 亿审核中</td>
+          </tr>
+          <tr>
+            <td><span class="badge b-official">官方</span></td>
+            <td>金租公司年报 / 母行财报、商租母公司财报</td>
+            <td>年报次年 4 月 / 半年报 8-9 月</td>
+            <td>排名表以 2025 年末年报口径为准；越秀数据来自越秀资本 2025 年报（2026-04 披露）。季度校准名单</td>
+          </tr>
+          <tr>
+            <td><span class="badge b-weekly">渠道</span></td>
+            <td>老丁提供的渠道信息（内部材料、会谈纪要）</td>
+            <td>不定期 · 按批登记</td>
+            <td><b>本期收录 2 批（12-05）</b>：① 平台×金租合作矩阵（29.1GW，行列加总自洽校验）；② 长江联合金租 9.88 亿资产包洽谈信息。<b>仅规模类上报告</b>；天合富家商务条款、价格、毛利按老丁纪律一律不记录；机制细节不在报告呈现</td>
+          </tr>
+          <tr>
+            <td><span class="badge b-estimate">月度抓取</span></td>
+            <td>行业媒体（北极星、索比、光伏头条）、租赁行业媒体、企业通稿</td>
+            <td>实时 · 本期抓取</td>
+            <td>覆盖至采集时点 2026-12-06。关键数字均回溯一手公告或公司通稿核验；验证不到出处标「未披露」</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="cadence-foot">
+        <b>为什么按月发布：</b>合作披露以公告为主、单笔信息量大，月度汇总可完整归集当月公告级事件；对话中获得老丁输入后随时触发即时刷新。<br>
+        <b>阅读提示：</b>金额、名单结论以「官方」层级为准；「渠道」层级为老丁提供的非公开信息，仅规模类登记，不构成公开口径证据。
+      </p>
+    </div>
+  </div>
+
   <div class="about">
     <div class="about-title">关于本报告</div>
-    <p class="about-text">本报告追踪户用分布式平台公司与持牌金融租赁公司之间的经营性租赁业务格局，是「光储行业市场分析」栏目下的月度专题，与「中国户用光伏头部玩家市场数据调研」周报（同栏目）互为补充：周报看并网与竞争格局，本报告看<b>钱从哪来、电站卖给谁、条款怎么定</b>。所有数据标注来源与可靠性分级，严格区分公告、年报、企业通稿与推算值；涉及金额结论以一手公告为准。数据节奏与来源分层见开篇「数据节奏说明 · Data Cadence」表。</p>
+    <p class="about-text">本报告追踪户用分布式平台公司与金融租赁 / 商业租赁公司之间的经营性租赁业务格局，是「光储行业市场分析」栏目下的月度专题，与「中国户用光伏头部玩家市场数据调研」周报互补：周报看并网与竞争格局，本报告看<b>钱从哪来、电站卖给谁、条款怎么定</b>。v2.0 改版（2026-12-06）：概览升级为全行业总体测算（累计/当期 × 融资租赁/经营性租赁）、参与方扩大至商租、平台与租赁公司双维度改为选项式明细。<b>天合富家相关商务条款、价格与毛利按老丁数据纪律不予记录，仅记录合作总规模。</b>所有数据标注来源与可靠性分级；数据节奏与来源分层见附录 B。</p>
   </div>
 
   </main>
@@ -824,50 +783,198 @@ details.fold .callout { border: none; background: transparent; padding: 10px 0 0
 Chart.defaults.font.family = "'Inter','Noto Sans SC','PingFang SC',sans-serif";
 Chart.defaults.font.size = 12;
 Chart.defaults.color = '#5c6b80';
-
 var MORANDI = ['#76819C','#6b8e6b','#B69C91','#9a8a80','#5c6b80','#8a9a8a','#b0a598'];
 
-// 1. 千亿俱乐部前 16 名资产规模（2025 年末，亿元）
-new Chart(document.getElementById('chAssets'), {
-  type: 'bar',
-  data: {
-    labels: ['交银','国银','工银','招银','华夏','建信','华融','民生','浦银','江苏','光大','永赢','兴业','苏银','中信','农银'],
-    datasets: [{
-      label: '2025 年末总资产（亿元）',
-      data: [4562.9, 4334.7, 4083.2, 3253.0, 2014.5, 1854.5, 1769.0, 1741.0, 1709.5, 1608.9, 1592.4, 1585.8, 1510.9, 1482.7, 1220.5, 1125.9],
-      backgroundColor: '#76819C',
-      borderRadius: 3
-    }]
-  },
-  options: {
-    indexAxis: 'y', responsive: true, maintainAspectRatio: false,
-    plugins: {
-      legend: { display: false },
-      tooltip: { callbacks: { label: c => c.parsed.x.toLocaleString() + ' 亿元' } }
-    },
-    scales: { x: { grid: { color: 'rgba(208,203,197,0.4)' } }, y: { grid: { display: false } } }
-  }
-});
-
-// 2. 国银金租 2026 年内户用收购构成（6 笔 76.89 亿）
-new Chart(document.getElementById('chGuoyin'), {
+new Chart(document.getElementById('chMix'), {
   type: 'doughnut',
   data: {
-    labels: ['天合富家 48.46 亿（63%）', '创维光伏 14.98 亿（19%）', '正泰安能 13.45 亿（17%）'],
-    datasets: [{
-      data: [48.46, 14.98, 13.45],
-      backgroundColor: ['#76819C', '#6b8e6b', '#B69C91'],
-      borderWidth: 0, hoverOffset: 8
-    }]
+    labels: ['非租赁资金（自付/银行等）约 72%', '融资租赁（债权型）约 19%', '经营性租赁/自持约 9%'],
+    datasets: [{ data: [72, 19, 9], backgroundColor: ['#9a8a80', '#76819C', '#6b8e6b'], borderWidth: 0, hoverOffset: 8 }]
   },
   options: {
     responsive: true, maintainAspectRatio: false,
     plugins: {
       legend: { position: 'right', labels: { font: { size: 13 }, padding: 16, usePointStyle: true, pointStyle: 'circle' } },
-      tooltip: { callbacks: { label: c => c.parsed + ' 亿元' } }
+      tooltip: { callbacks: { label: c => c.parsed + '%（推算中值示意）' } }
     }
   }
 });
+new Chart(document.getElementById('chAssets'), {
+  type: 'bar',
+  data: {
+    labels: ['交银','国银','工银','招银','华夏','建信','华融','民生','浦银','江苏','光大','永赢','兴业','苏银','中信','农银'],
+    datasets: [{ label: '2025 年末总资产（亿元）', data: [4562.9,4334.7,4083.2,3253.0,2014.5,1854.5,1769.0,1741.0,1709.5,1608.9,1592.4,1585.8,1510.9,1482.7,1220.5,1125.9], backgroundColor: '#76819C', borderRadius: 3 }]
+  },
+  options: {
+    indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => c.parsed.x.toLocaleString() + ' 亿元' } } },
+    scales: { x: { grid: { color: 'rgba(208,203,197,0.4)' } }, y: { grid: { display: false } } }
+  }
+});
+new Chart(document.getElementById('chGuoyin'), {
+  type: 'doughnut',
+  data: {
+    labels: ['天合富家 48.46 亿（63%）','创维光伏 14.98 亿（19%）','正泰安能 13.45 亿（17%）'],
+    datasets: [{ data: [48.46,14.98,13.45], backgroundColor: ['#76819C','#6b8e6b','#B69C91'], borderWidth: 0, hoverOffset: 8 }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'right', labels: { font: { size: 13 }, padding: 16, usePointStyle: true, pointStyle: 'circle' } }, tooltip: { callbacks: { label: c => c.parsed + ' 亿元' } } }
+  }
+});
+</script>
+<script>
+/* ── 合作明细数据（单卡 = 一对「平台 × 租赁公司」） ──
+   来源徽标：公告=交易所/公司公告｜通稿=官方通稿/媒体核对｜渠道=老丁提供（2026-12-05 时点）｜交易所=审核平台状态｜规划=意向阶段 */
+var PLATFORMS = ['正泰安能','天合富家','创维光伏','TCL光伏科技','美的新能源（合康）','海尔新能源','阳光新能源','昱德（固德威）'];
+var COOP = [
+  /* ── 正泰安能 ── */
+  {p:'正泰安能',l:'国银金租',t:'金租',sc:'累计 25.55 亿元（2025-12-16 12.1 亿 + 2026-02-28 6.95 亿 + 04-17 6.5 亿）',md:'B · 经营租赁买断',tm:'标的按账面净值定价；出售后继续负责运维托管',ob:'出表：是（资产所有权转移）',srcs:['公告']},
+  {p:'正泰安能',l:'中信金租',t:'金租',sc:'规模未披露',md:'A · 融资租赁（基金模式首创，2024-06）',tm:'差额补足最长 25 年（保障电费收入）；中信信托 GP + 中信银行资金闭环',ob:'不出表（债权融资 + 平台增信）',srcs:['通稿']},
+  {p:'正泰安能',l:'苏银金租',t:'金租',sc:'累计投放超 55.53 亿元 / 1.88GW / 5.5 万农户（2026-05 通稿）',md:'A · 融资租赁',tm:'项目公司担保（2023 年起）',ob:'不出表',srcs:['通稿']},
+  {p:'正泰安能',l:'招银金租',t:'金租',sc:'公告多笔（廊坊正文泰 1 亿、秦皇岛正青泰 6,000 万等）；渠道信息：合作体量约 1.8GW',md:'A · 融资租赁',tm:'项目公司担保',ob:'不出表',srcs:['公告','渠道']},
+  {p:'正泰安能',l:'江苏金租',t:'金租',sc:'林州林泰 6,257 万等多笔；江苏金租房用整体累计 60 亿 / 8 万+农户',md:'A · 融资租赁',tm:'单户授信 + 整县推进（2021 年起）',ob:'不出表',srcs:['公告']},
+  {p:'正泰安能',l:'浦银金租',t:'金租',sc:'汉滨嘉之泰 5,152 万等多笔；浦惠租整体 260 亿 / 20 余万农户',md:'A · 融资租赁',tm:'项目公司担保',ob:'不出表',srcs:['公告','通稿']},
+  {p:'正泰安能',l:'兴业金租',t:'金租',sc:'禹城泰欧 2.54 亿',md:'A · 融资租赁',tm:'项目公司担保',ob:'不出表',srcs:['公告']},
+  {p:'正泰安能',l:'华融金租',t:'金租',sc:'项目公司担保多笔；渠道信息：合作体量约 0.8GW',md:'A · 融资租赁',tm:'项目公司担保',ob:'不出表',srcs:['公告','渠道']},
+  {p:'正泰安能',l:'浙银金租',t:'金租',sc:'咸阳瑞光泰 1,346 万等多笔',md:'A · 融资租赁',tm:'项目公司担保',ob:'不出表',srcs:['公告']},
+  {p:'正泰安能',l:'北银金租',t:'金租',sc:'濮阳宾泰 4,500~5,400 万等多笔',md:'A · 融资租赁',tm:'项目公司担保',ob:'不出表',srcs:['公告']},
+  {p:'正泰安能',l:'交银金租',t:'金租',sc:'渠道信息：洽谈中约 1.5GW（2026-12-05 老丁提供）',md:'待定',tm:'—',ob:'待定',srcs:['渠道']},
+  {p:'正泰安能',l:'民生金租',t:'金租',sc:'渠道信息：洽谈中约 0.6GW（老丁提供）',md:'待定',tm:'—',ob:'待定',srcs:['渠道']},
+  {p:'正泰安能',l:'华能天成租赁',t:'商租',sc:'单笔 4,620~5,500 万等多笔',md:'A · 融资租赁',tm:'项目公司担保',ob:'不出表',srcs:['公告']},
+  {p:'正泰安能',l:'财通—正泰安能 ABS',t:'产品结构',sc:'拟 66.62 亿元（户用最大申报），2026-08-03 受理、审核中',md:'C · 机构间 REITs',tm:'权益型、平层无强制回购（产品结构，公告）',ob:'出表：是（发行后拟出表）',srcs:['交易所']},
+  /* ── 天合富家（按纪律仅记规模） ── */
+  {p:'天合富家',l:'国银金租',t:'金租',sc:'2026 年三笔合计 48.46 亿元（03-06 7.95 亿粤鄂苏、04-29 28.51 亿粤苏皖、12-02 12.0 亿 12 省市）',md:'B · 经营租赁买断',tm:'账面净值定价（公告口径）；出售后运维托管',ob:'出表：是',srcs:['公告']},
+  {p:'天合富家',l:'江苏金租',t:'金租',sc:'规模未披露',md:'A · 融资租赁',tm:'整县推进与项目公司授信（2021 年起）',ob:'不出表',srcs:['通稿']},
+  {p:'天合富家',l:'中银金租',t:'金租',sc:'渠道信息：已合作 0.2GW',md:'规模登记',tm:'—（按纪律不记录）',ob:'—',srcs:['渠道']},
+  {p:'天合富家',l:'长江联合金租',t:'金租',sc:'渠道信息：9.88 亿元户用资产包洽谈中（争取 12-31 签约；当年拟投放 5,000 万、剩余次年 1 月起）',md:'待签约',tm:'—（渠道信息，条款按纪律不记录）',ob:'待定',srcs:['渠道']},
+  {p:'天合富家',l:'招银金租',t:'金租',sc:'渠道信息：洽谈中约 1.0GW',md:'待定',tm:'—（仅规模登记）',ob:'待定',srcs:['渠道']},
+  {p:'天合富家',l:'交银金租',t:'金租',sc:'渠道信息：洽谈中约 1.0GW',md:'待定',tm:'—（仅规模登记）',ob:'待定',srcs:['渠道']},
+  {p:'天合富家',l:'工银金租',t:'金租',sc:'渠道信息：洽谈中约 1.0GW',md:'待定',tm:'—（仅规模登记）',ob:'待定',srcs:['渠道']},
+  {p:'天合富家',l:'浙银金租',t:'金租',sc:'渠道信息：洽谈中约 1.0GW',md:'待定',tm:'—（仅规模登记）',ob:'待定',srcs:['渠道']},
+  {p:'天合富家',l:'民生金租',t:'金租',sc:'渠道信息：洽谈中约 0.3GW',md:'待定',tm:'—（仅规模登记）',ob:'待定',srcs:['渠道']},
+  {p:'天合富家',l:'华融金租',t:'金租',sc:'渠道信息：洽谈中约 0.3GW',md:'待定',tm:'—（仅规模登记）',ob:'待定',srcs:['渠道']},
+  {p:'天合富家',l:'皖江金租',t:'金租',sc:'渠道信息：洽谈中约 0.3GW',md:'待定',tm:'—（仅规模登记）',ob:'待定',srcs:['渠道']},
+  {p:'天合富家',l:'冀银金租',t:'金租',sc:'渠道信息：洽谈中约 0.2GW',md:'待定',tm:'—（仅规模登记）',ob:'待定',srcs:['渠道']},
+  {p:'天合富家',l:'太保资产（机构间 REITs）',t:'产品结构',sc:'批复 30.45 亿、首期实发 12.16 亿，2026-03-17 挂牌（全国首单户用机构间 REITs）；底层 10 省 28,699 座 / 990.34MW / 约 25 年 / G1',md:'C · 机构间 REITs',tm:'收益分配不低于 90%、无强制回购；太保资产任管理人并基石投资人（产品结构，公告）',ob:'出表：是（权益型转让）',srcs:['公告','交易所']},
+  /* ── 创维光伏 ── */
+  {p:'创维光伏',l:'国银金租',t:'金租',sc:'14.98 亿元（2026-10-23，12 省市资产包，年度第二大单笔）',md:'B · 经营租赁买断',tm:'账面净值定价',ob:'出表：是',srcs:['公告']},
+  {p:'创维光伏',l:'厦门金租',t:'金租',sc:'战略合作 3GW（2024-2025，户用+储能）',md:'A · 融资租赁 / 战略合作',tm:'共同开发',ob:'不出表',srcs:['通稿']},
+  {p:'创维光伏',l:'华夏金租',t:'金租',sc:'规模未披露',md:'A · 融资租赁（双租赁）',tm:'22 年租赁期；光伏+普惠金融+数字科技（2020 年起）',ob:'不出表',srcs:['通稿']},
+  {p:'创维光伏',l:'交银金租',t:'金租',sc:'渠道信息：约 3.5GW（老丁提供）',md:'待定',tm:'—（仅规模登记）',ob:'待定',srcs:['渠道']},
+  {p:'创维光伏',l:'招银金租',t:'金租',sc:'渠道信息：约 0.2GW',md:'待定',tm:'—（仅规模登记）',ob:'待定',srcs:['渠道']},
+  {p:'创维光伏',l:'工银金租',t:'金租',sc:'渠道信息：约 1.0GW；另有 2025-07 座谈（创新户用合作）',md:'待定',tm:'—（仅规模登记）',ob:'待定',srcs:['渠道','通稿']},
+  {p:'创维光伏',l:'冀银金租',t:'金租',sc:'渠道信息：约 0.2GW',md:'待定',tm:'—（仅规模登记）',ob:'待定',srcs:['渠道']},
+  {p:'创维光伏',l:'浙银金租',t:'金租',sc:'渠道信息：约 3.0GW',md:'待定',tm:'—（仅规模登记）',ob:'待定',srcs:['渠道']},
+  {p:'创维光伏',l:'中银金租',t:'金租',sc:'2025-08 座谈，未落地',md:'待定',tm:'—',ob:'—',srcs:['通稿']},
+  {p:'创维光伏',l:'自贸港光伏 ABS',t:'产品结构',sc:'拟 30 亿元（东南亚 1GW 电站 10 年电费收益权）',md:'C · ABS（规划）',tm:'—',ob:'—',srcs:['规划']},
+  /* ── TCL光伏科技 ── */
+  {p:'TCL光伏科技',l:'交银金租',t:'金租',sc:'全国首单 SPV 户用经营租赁 1 亿元（2025-01，粤桂湘约 1,500 户）+ 后续多次落地；渠道信息：体量约 3.5GW',md:'B · 经营租赁（SPV 架构）',tm:'SPV 设于天津东疆',ob:'出表：是（资产转移 SPV）',srcs:['通稿','渠道']},
+  {p:'TCL光伏科技',l:'招银金租',t:'金租',sc:'渠道信息：约 1GW',md:'待定',tm:'—（仅规模登记）',ob:'待定',srcs:['渠道']},
+  {p:'TCL光伏科技',l:'工银金租',t:'金租',sc:'渠道信息：约 1.0GW',md:'待定',tm:'—（仅规模登记）',ob:'待定',srcs:['渠道']},
+  {p:'TCL光伏科技',l:'冀银金租',t:'金租',sc:'渠道信息：约 0.2GW',md:'待定',tm:'—（仅规模登记）',ob:'待定',srcs:['渠道']},
+  {p:'TCL光伏科技',l:'浙银金租',t:'金租',sc:'渠道信息：约 3.0GW',md:'待定',tm:'—（仅规模登记）',ob:'待定',srcs:['渠道']},
+  {p:'TCL光伏科技',l:'华融金租',t:'金租',sc:'渠道信息：0.3+GW',md:'待定',tm:'—（仅规模登记）',ob:'待定',srcs:['渠道']},
+  {p:'TCL光伏科技',l:'皖江金租',t:'金租',sc:'渠道信息：约 0.2GW',md:'待定',tm:'—（仅规模登记）',ob:'待定',srcs:['渠道']},
+  {p:'TCL光伏科技',l:'茅台租赁',t:'商租',sc:'2025-10 首次集中走访，明确「融资租赁 + 资产持有」方向',md:'战略意向',tm:'—',ob:'—',srcs:['通稿']},
+  /* ── 美的新能源（合康） ── */
+  {p:'美的新能源（合康）',l:'华融金租',t:'金租',sc:'实际担保余额 24.51 亿元（2025-11，占净资产 143.93%）、担保总额度 58.5 亿；渠道信息：体量 0.3+GW',md:'A · 融资租赁',tm:'连带保证（25 年运维 + 发电量补偿）、无条件接受续约（公告披露）；2024-12 首签、补充协议一至五',ob:'不出表（债权 + 平台担保增信）',srcs:['公告','渠道']},
+  {p:'美的新能源（合康）',l:'皖江金租',t:'金租',sc:'2026-01 签约；渠道信息：已批复 0.3GW',md:'A · 融资租赁',tm:'绿证绿电协同；此前与安徽交控战略合作扩展微电网/虚拟电厂',ob:'不出表',srcs:['公告','渠道']},
+  {p:'美的新能源（合康）',l:'中银金租',t:'金租',sc:'渠道信息：已批复 0.3GW',md:'待落地',tm:'—（仅规模登记）',ob:'待定',srcs:['渠道']},
+  {p:'美的新能源（合康）',l:'民生金租',t:'金租',sc:'渠道信息：洽谈 0.2GW',md:'待定',tm:'—（仅规模登记）',ob:'待定',srcs:['渠道']},
+  {p:'美的新能源（合康）',l:'招银金租',t:'金租',sc:'渠道信息：约 0.2GW',md:'待定',tm:'—（仅规模登记）',ob:'待定',srcs:['渠道']},
+  /* ── 海尔新能源 ── */
+  {p:'海尔新能源',l:'太保资产-国泰海通 ABS',t:'产品结构',sc:'50 亿元储架，2026-12-03 过审（129 天）——新规后新能源首单储架式机构间 REITs、深交所同品类最大申报',md:'C · 机构间 REITs',tm:'一次申报、分期发行；首期户用打头，后续风电+工商业',ob:'出表：是（拟）',srcs:['交易所']},
+  {p:'海尔新能源',l:'招银金租',t:'金租',sc:'渠道信息：约 0.7GW',md:'待定',tm:'—（仅规模登记）',ob:'待定',srcs:['渠道']},
+  {p:'海尔新能源',l:'华融金租',t:'金租',sc:'渠道信息：0.3+GW',md:'待定',tm:'—（仅规模登记）',ob:'待定',srcs:['渠道']},
+  {p:'海尔新能源',l:'越秀租赁',t:'商租',sc:'战略合作框架 50 亿元——注：对手方为海尔集团旗下纳晖新能源（另一主体，非海尔新能源），2025-03 官宣',md:'A · 融资租赁 / 战略框架',tm:'—',ob:'—',srcs:['通稿']},
+  /* ── 阳光新能源 ── */
+  {p:'阳光新能源',l:'永赢金租',t:'金租',sc:'阳光租累计 500+ 企业 / 超 17 亿元（工商业为主）',md:'A · 融资租赁',tm:'工商业设备租赁',ob:'不出表',srcs:['通稿']},
+  {p:'阳光新能源',l:'交银金租',t:'金租',sc:'渠道信息：EPC 已过会（2026-12-05 老丁提供）',md:'待落地（EPC）',tm:'—（仅规模登记）',ob:'待定',srcs:['渠道']},
+  {p:'阳光新能源',l:'中信建投（机构间 REIT）',t:'产品结构',sc:'4.09 亿元，已受理',md:'C · 机构间 REITs',tm:'—',ob:'出表：是（拟）',srcs:['交易所']},
+  {p:'阳光新能源',l:'工商银行',t:'银行渠道',sc:'「惠阳光 2.0」零售场景贷（0 首付、一键申请，2025-06）——银行渠道非租赁公司',md:'银行零售金融',tm:'—',ob:'—',srcs:['通稿']},
+  /* ── 昱德（固德威） ── */
+  {p:'昱德（固德威）',l:'国银金租',t:'金租',sc:'担保额度不超过 999.2 万元（2026-08 公告）',md:'B · 经营租赁（昱德出售已并网电站给国银再出租）',tm:'差额补足 + 回购安排（承租人逾期时昱德须限期受让该笔租赁资产）',ob:'部分/受限出表（回购义务削弱出表效果）',srcs:['公告']},
+  {p:'昱德（固德威）',l:'华夏金租',t:'金租',sc:'保证金 + 差额补足合计不超过 5,000 万元',md:'A/B · 工商业经营性租赁',tm:'保证金 + 差额补足',ob:'不出表',srcs:['公告']},
+  {p:'昱德（固德威）',l:'山东通达金租',t:'金租',sc:'售后回租（伏租新能源承租），最高额担保 1,300 万元',md:'A · 融资租赁（售后回租）',tm:'最高额担保',ob:'不出表',srcs:['公告']},
+  {p:'昱德（固德威）',l:'越秀租赁',t:'商租',sc:'户用合作规模高达 100 亿元（对手方为固德威旗下电乐多，三年合作；2026-01-23 越秀到访深化）',md:'A · 融资租赁（垫资）+ 电费分成',tm:'越秀垫付设备款、电费分成回收；另有直接收购并网电站模式',ob:'固德威侧出表判断待核（越秀为资产/资金方）',srcs:['通稿','媒体']}
+];
+
+/* ── 渲染与交互 ── */
+var SRC_BADGE = { '公告':'b-official', '通稿':'b-confirmed', '渠道':'b-weekly', '交易所':'b-official', '规划':'b-estimate', '媒体':'b-confirmed' };
+var T_BADGE = { '金租':'b-confirmed', '商租':'b-estimate', '产品结构':'b-official', '银行渠道':'b-unknown' };
+
+function badge(txt, cls){ return '<span class="badge ' + cls + '">' + txt + '</span>'; }
+function coopCard(d, mode){
+  var title = mode === 'plat' ? d.l : d.p;
+  var sub = mode === 'plat' ? T_BADGE[d.t] || 'b-unknown' : T_BADGE[d.t] || 'b-unknown';
+  var srcs = d.srcs.map(function(s){ return badge(s + ' 来源', SRC_BADGE[s] || 'b-unknown'); }).join(' ');
+  return '<div class="coop-card" data-p="' + d.p + '" data-l="' + d.l + '">' +
+    '<div class="coop-head">' + '<span class="coop-name">' + title + '</span>' + badge(d.t, sub) + srcs + '</div>' +
+    '<dl class="coop-grid">' +
+    '<dt>合作规模</dt><dd>' + d.sc + '</dd>' +
+    '<dt>合作模式</dt><dd>' + d.md + '</dd>' +
+    '<dt>商务条款</dt><dd>' + d.tm + '</dd>' +
+    '<dt>出表风险</dt><dd>' + d.ob + '</dd>' +
+    '</dl></div>';
+}
+function groupHeader(txt){ return '<div class="group-head">' + txt + '</div>'; }
+
+function renderPlatform(sel){
+  var box = document.getElementById('platCards');
+  var html = '';
+  var list = sel === '全部' ? PLATFORMS : [sel];
+  list.forEach(function(p){
+    var cards = COOP.filter(function(d){ return d.p === p; });
+    html += groupHeader(p + '（' + cards.length + ' 家合作方）');
+    cards.forEach(function(d){ html += coopCard(d, 'plat'); });
+  });
+  box.innerHTML = html;
+}
+function renderLessor(sel){
+  var box = document.getElementById('lessorCards');
+  var groups = [['金租','金租'],['商租','商租'],['产品 / 其他','其他']];
+  var html = '';
+  groups.forEach(function(g){
+    var lessors = Array.from(new Set(COOP.filter(function(d){ return d.t === g[1] || (g[1]==='其他' && d.t!=='金租' && d.t!=='商租'); }).map(function(d){ return d.l; })));
+    var shown = lessors.filter(function(l){ return sel === '全部' || l === sel; });
+    if (!shown.length) return;
+    html += groupHeader(g[0]);
+    shown.forEach(function(l){
+      var cards = COOP.filter(function(d){ return d.l === l; });
+      html += groupHeader('<span style="font-weight:600">' + l + '</span>（' + cards.length + ' 家平台）').replace('group-head','group-head sub');
+      cards.forEach(function(d){ html += coopCard(d, 'lessor'); });
+    });
+  });
+  box.innerHTML = html;
+}
+function buildPills(containerId, values, renderFn, initial){
+  var box = document.getElementById(containerId);
+  var html = '';
+  values.forEach(function(v){
+    html += '<button class="pill' + (v === initial ? ' active' : '') + '" data-v="' + v + '">' + v + '</button>';
+  });
+  box.innerHTML = html;
+  box.addEventListener('click', function(e){
+    var b = e.target.closest('.pill');
+    if (!b) return;
+    box.querySelectorAll('.pill').forEach(function(x){ x.classList.remove('active'); });
+    b.classList.add('active');
+    renderFn(b.getAttribute('data-v'));
+  });
+}
+
+function renderCoop(){
+  buildPills('platPills', ['全部'].concat(PLATFORMS), renderPlatform, '全部');
+  var lessors = Array.from(new Set(COOP.map(function(d){ return d.l; })));
+  buildPills('lessorPills', ['全部'].concat(lessors), renderLessor, '全部');
+  renderPlatform('全部');
+  renderLessor('全部');
+}
+
+</script>
+<script>
+renderCoop();
 </script>
 </body>
 </html>
