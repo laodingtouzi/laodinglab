@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>工商业电站投资收益率简易模型 · 老丁实验室</title>
+<meta name="description" content="工商业分布式光伏电站投资收益率速算模型：规模、发电小时、造价、电价、运维、税率、年限七要素可调，实时输出 IRR、静态回收期与每年分配率，附电价×造价敏感性矩阵。">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&family=Inter:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #edeae6;
+  --bg-surface: #f7f6f4;
+  --bg-dark: #2d3a4f;
+  --text: #2a3445;
+  --text-secondary: #4a5666;   /* 原灰加深20% */
+  --text-muted: #7b7b7f;       /* 原灰加深20% */
+  --border: #d0cbc5;
+  --border-hover: #b8b2aa;
+  --border-dark: rgba(225, 218, 216, 0.12);
+  --accent: #B69C91;
+  --accent-light: #e8ddd5;
+  --accent-2: #76819C;
+  --accent-2-light: #e0e3e8;
+  --accent-3: #9a8a80;
+  --accent-4: #5c6b80;
+  --pos: #c05a4e;              /* 收益向好：暖红 */
+  --neg: #5e7d5a;              /* 转弱：绿 */
+  --shadow: rgba(42, 52, 69, 0.06);
+  --shadow-hover: rgba(42, 52, 69, 0.12);
+  --sans: 'Inter', 'Noto Sans SC', 'PingFang SC', sans-serif;
+  --serif: 'Noto Serif SC', Georgia, serif;
+  --mono: 'Roboto Mono', monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* HEADER */
+.site-header {
+  background: var(--bg-dark);
+  border-bottom: 1px solid var(--border-dark);
+  padding: 14px 24px;
+}
+.header-inner {
+  max-width: 1080px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 8px;
+}
+.logo-group { display: flex; align-items: center; gap: 8px; text-decoration: none; }
+.logo-mark {
+  width: 28px; height: 28px; border-radius: 6px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-3));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; color: #fff; flex-shrink: 0;
+}
+.site-name { font-size: 15px; font-weight: 600; color: #e1dad8; line-height: 1.2; }
+.site-name-en {
+  font-family: var(--mono); font-size: 9px; font-weight: 400;
+  color: #a8a4a0; letter-spacing: .12em;
+  text-transform: uppercase; display: block; margin-top: 1px;
+}
+.back-link {
+  font-size: 13px; color: #a8a4a0; text-decoration: none;
+  padding: 6px 14px; border: 1px solid var(--border-dark); border-radius: 6px;
+  transition: all .2s; white-space: nowrap;
+}
+.back-link:hover { color: #e1dad8; border-color: rgba(225,218,216,.35); }
+
+/* HERO */
+.page-hero {
+  background: linear-gradient(135deg, #2a3445 0%, #364765 60%, #3d4f6b 100%);
+  padding: 34px 24px 30px; text-align: center; border-bottom: 1px solid var(--border-dark);
+}
+.page-hero-eyebrow {
+  font-family: var(--mono); font-size: 10px; letter-spacing: .2em;
+  text-transform: uppercase; color: #a8a4a0; margin-bottom: 8px;
+}
+.page-hero h1 {
+  font-size: 38px; font-weight: 700; color: #e1dad8;
+  font-family: var(--serif); line-height: 1.25; margin-bottom: 8px;
+}
+.page-hero-desc {
+  font-size: 13px; color: #a8a4a0; line-height: 1.7; font-weight: 300;
+  max-width: 560px; margin: 0 auto;
+}
+
+/* MAIN */
+.main { flex: 1; max-width: 1080px; margin: 0 auto; padding: 28px 24px 48px; width: 100%; }
+.section-title {
+  font-size: 23px; font-weight: 700; font-family: var(--serif);
+  margin: 26px 0 14px; display: flex; align-items: baseline; gap: 10px;
+}
+.section-title:first-child { margin-top: 0; }
+.section-title .en {
+  font-family: var(--mono); font-size: 10px; letter-spacing: .16em;
+  text-transform: uppercase; color: var(--text-muted); font-weight: 400;
+}
+
+/* 输入区 */
+.inputs-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+}
+.input-card {
+  background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px 14px 14px; box-shadow: var(--shadow); transition: box-shadow .2s;
+}
+.input-card:hover { box-shadow: var(--shadow-hover); }
+.input-label { font-size: 13.5px; font-weight: 500; color: var(--text); }
+.input-unit { font-size: 12px; color: var(--text-muted); font-weight: 400; }
+.stepper {
+  display: flex; align-items: stretch; margin-top: 8px;
+  border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: #fff;
+}
+.stepper button {
+  width: 40px; border: none; background: var(--accent-2-light);
+  color: var(--accent-4); font-size: 19px; font-weight: 600; cursor: pointer;
+  font-family: var(--mono); transition: background .15s; flex-shrink: 0;
+}
+.stepper button:hover { background: var(--accent-light); }
+.stepper button:active { background: var(--accent); color: #fff; }
+.stepper input {
+  flex: 1; width: 100%; min-width: 0; border: none; text-align: center;
+  font-family: var(--mono); font-size: 16px; font-weight: 500; color: var(--text);
+  background: transparent; padding: 8px 2px;
+}
+.stepper input:focus { outline: none; background: var(--accent-2-light); }
+.stepper input::-webkit-outer-spin-button,
+.stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.stepper input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+.step-hint { font-size: 12px; color: var(--text-muted); margin-top: 5px; text-align: center; }
+.input-card.highlight { border-color: var(--accent); background: #f4efe9; }
+
+/* KPI 区 */
+.kpi-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+  margin-top: 4px;
+}
+.kpi-card {
+  background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 16px 14px 14px; text-align: center; box-shadow: var(--shadow);
+}
+.kpi-card.primary { background: var(--bg-dark); border-color: var(--bg-dark); }
+.kpi-label { font-size: 13px; color: var(--text-secondary); font-weight: 500; }
+.kpi-card.primary .kpi-label { color: #a8a4a0; }
+.kpi-value {
+  font-family: var(--mono); font-size: 28px; font-weight: 600;
+  color: var(--text); margin-top: 4px; line-height: 1.2;
+}
+.kpi-card.primary .kpi-value { color: #e1dad8; }
+.kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+.kpi-card.primary .kpi-sub { color: #a8a4a0; }
+
+/* 中间量 */
+.mid-grid {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 12px;
+}
+.mid-item {
+  background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px;
+  padding: 10px 12px; text-align: center;
+}
+.mid-label { font-size: 12px; color: var(--text-secondary); }
+.mid-value { font-family: var(--mono); font-size: 16px; font-weight: 500; color: var(--text); margin-top: 2px; }
+
+/* 现金流结构条 */
+.flow-bar-wrap { margin-top: 14px; }
+.flow-bar {
+  display: flex; height: 34px; border-radius: 8px; overflow: hidden;
+  border: 1px solid var(--border); font-family: var(--mono); font-size: 12px;
+}
+.flow-seg {
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; white-space: nowrap; overflow: hidden; min-width: 0;
+  transition: width .3s;
+}
+.flow-legend {
+  display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 8px;
+  font-size: 12px; color: var(--text-secondary);
+}
+.flow-legend .dot {
+  display: inline-block; width: 10px; height: 10px; border-radius: 3px;
+  margin-right: 5px; vertical-align: -1px;
+}
+
+/* 敏感性表 */
+.matrix-wrap { overflow-x: auto; }
+table.matrix {
+  width: 100%; min-width: 480px; border-collapse: collapse;
+  background: var(--bg-surface); border-radius: 10px; overflow: hidden;
+  box-shadow: var(--shadow);
+}
+table.matrix th, table.matrix td {
+  border: 1px solid var(--border); padding: 9px 12px;
+  font-family: var(--mono); font-size: 14px; text-align: center;
+}
+table.matrix th {
+  background: var(--accent-2-light); color: var(--accent-4);
+  font-size: 13.5px; font-weight: 600; white-space: nowrap;
+}
+table.matrix td.dim { font-family: var(--sans); font-size: 13px; color: var(--text-secondary); white-space: nowrap; }
+table.matrix td.center-cell {
+  background: var(--accent-light); font-weight: 600; color: var(--text);
+  outline: 2px solid var(--accent); outline-offset: -2px;
+}
+table.matrix td .delta { font-size: 12px; color: var(--text-muted); font-family: var(--sans); display: block; }
+
+/* 说明 */
+.notes {
+  margin-top: 26px; background: var(--bg-surface); border: 1px solid var(--border);
+  border-radius: 10px; padding: 18px 20px; box-shadow: var(--shadow);
+}
+.notes-title { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+.notes ul { list-style: none; }
+.notes li {
+  font-size: 13px; color: var(--text-secondary); padding-left: 16px;
+  position: relative; margin-bottom: 5px; line-height: 1.7;
+}
+.notes li::before {
+  content: ''; position: absolute; left: 0; top: 10px;
+  width: 6px; height: 2px; background: var(--accent); border-radius: 1px;
+}
+.notes b { color: var(--text); font-weight: 600; }
+
+/* FOOTER */
+.site-footer {
+  background: var(--bg-dark); border-top: 1px solid var(--border-dark);
+  padding: 16px 24px; text-align: center;
+}
+.footer-inner { max-width: 1080px; margin: 0 auto; display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+.footer-brand { font-size: 13px; font-weight: 600; color: #e1dad8; }
+.footer-note { font-size: 12px; color: #a8a4a0; }
+
+/* 移动端 */
+@media (max-width: 860px) {
+  .inputs-grid { grid-template-columns: repeat(2, 1fr); }
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .mid-grid { grid-template-columns: repeat(3, 1fr); }
+  .page-hero h1 { font-size: 30px; }
+}
+@media (max-width: 480px) {
+  .main { padding: 20px 14px 36px; }
+  .page-hero h1 { font-size: 26px; }
+  .kpi-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .kpi-value { font-size: 24px; }
+  .mid-grid { grid-template-columns: 1fr 1fr; }
+  .inputs-grid { grid-template-columns: 1fr; }
+  .stepper button { width: 46px; }
+  .section-title { font-size: 21px; }
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="header-inner">
+    <a href="/" class="logo-group">
+      <div class="logo-mark">L</div>
+      <div>
+        <span class="site-name">老丁实验室</span>
+        <span class="site-name-en">Laodinglab</span>
+      </div>
+    </a>
+    <a href="/professionalreports/" class="back-link">← 返回其他专业报告</a>
+  </div>
+</header>
+
+<section class="page-hero">
+  <div class="page-hero-eyebrow">Investment Model</div>
+  <h1>工商业电站投资收益率简易模型</h1>
+  <p class="page-hero-desc">工商业分布式光伏速算工具：七项参数随时可调，实时输出 IRR、静态回收期与每年分配率，附电价 × 造价敏感性矩阵。</p>
+</section>
+
+<main class="main">
+
+  <!-- 输入参数 -->
+  <h2 class="section-title">输入参数 <span class="en">Inputs</span></h2>
+  <div class="inputs-grid" id="inputs-grid"></div>
+
+  <!-- 测算结果 -->
+  <h2 class="section-title">测算结果 <span class="en">Results</span></h2>
+  <div class="kpi-grid">
+    <div class="kpi-card primary">
+      <div class="kpi-label">全投资 IRR</div>
+      <div class="kpi-value" id="kpi-irr">--</div>
+      <div class="kpi-sub" id="kpi-irr-sub">项目期 25 年 · 期末无残值</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">静态回收期</div>
+      <div class="kpi-value" id="kpi-payback">--</div>
+      <div class="kpi-sub">初始投资 ÷ 年净现金流</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">每年分配率</div>
+      <div class="kpi-value" id="kpi-alloc">--</div>
+      <div class="kpi-sub">年净现金流 ÷ 初始投资</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">年净现金流</div>
+      <div class="kpi-value" id="kpi-netcf">--</div>
+      <div class="kpi-sub" id="kpi-netcf-sub">税后 · 全额归属投资方</div>
+    </div>
+  </div>
+
+  <div class="mid-grid">
+    <div class="mid-item"><div class="mid-label">初始总投资</div><div class="mid-value" id="mid-capex">--</div></div>
+    <div class="mid-item"><div class="mid-label">年发电量</div><div class="mid-value" id="mid-gen">--</div></div>
+    <div class="mid-item"><div class="mid-label">年电费收入</div><div class="mid-value" id="mid-rev">--</div></div>
+    <div class="mid-item"><div class="mid-label">年运维成本</div><div class="mid-value" id="mid-om">--</div></div>
+    <div class="mid-item"><div class="mid-label">年所得税</div><div class="mid-value" id="mid-tax">--</div></div>
+  </div>
+
+  <div class="flow-bar-wrap">
+    <div class="flow-bar" id="flow-bar"></div>
+    <div class="flow-legend" id="flow-legend"></div>
+  </div>
+
+  <!-- 敏感性 -->
+  <h2 class="section-title">敏感性矩阵 <span class="en">Sensitivity · IRR</span></h2>
+  <div class="matrix-wrap">
+    <table class="matrix" id="matrix-table"></table>
+  </div>
+  <div class="step-hint" style="text-align:left; margin-top:8px;">行：自发自用电价（当前值 ±0.05 元/kWh）　列：建设造价（当前值 ±0.2 元/W）　中间格为当前参数组合。</div>
+
+  <!-- 口径说明 -->
+  <div class="notes">
+    <div class="notes-title">模型口径说明</div>
+    <ul>
+      <li><b>收入</b>＝装机规模 × 年发电小时数 × 电价；电价按自发自用（余电上网忽略）简化处理。</li>
+      <li><b>税基</b>＝电费收入 − 运维成本；净现金流＝税基 ×（1−税率），<b>不考虑折旧抵税、融资利息与增值税</b>，为全投资、全自有资金口径。</li>
+      <li><b>IRR</b>：期初一次性投资，运营期内每年等额净现金流，期末无残值，数值求解 NPV=0。</li>
+      <li><b>静态回收期</b>与<b>每年分配率</b>均为不含折旧的静态口径，二者互为倒数。</li>
+      <li>未建模项：组件衰减、电价退坡、限电、保险、租金与担保成本；实际决策请以尽调现金流表为准。</li>
+    </ul>
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span class="footer-brand">老丁实验室 · Laodinglab</span>
+    <span class="footer-note">工商业电站投资收益率简易模型 · 参数可调 · 实时测算</span>
+  </div>
+</footer>
+
+<script>
+// ── 参数定义 ──────────────────────────────────────────
+const PARAMS = [
+  { key: 'capacity', label: '装机规模', unit: 'MW',       def: 10,   step: 0.5,  min: 0.5,  max: 100,  fmt: 1,  highlight: true },
+  { key: 'hours',    label: '年发电小时数', unit: 'h',    def: 1000, step: 10,   min: 100,  max: 3000, fmt: 0 },
+  { key: 'cost',     label: '建设造价', unit: '元/W',    def: 2.5,  step: 0.1,  min: 0.5,  max: 10,   fmt: 2,  highlight: true },
+  { key: 'tariff',   label: '自发自用电价', unit: '元/kWh', def: 0.35, step: 0.01, min: 0.05, max: 2,  fmt: 2,  highlight: true },
+  { key: 'om',       label: '运维费', unit: '元/W·年',   def: 0.04, step: 0.01, min: 0,    max: 1,    fmt: 2 },
+  { key: 'tax',      label: '所得税税率', unit: '%',     def: 25,   step: 1,    min: 0,    max: 45,   fmt: 0 },
+  { key: 'years',    label: '运营年限', unit: '年',       def: 25,   step: 1,    min: 1,    max: 40,   fmt: 0 },
+];
+const state = {};
+PARAMS.forEach(p => state[p.key] = p.def);
+
+// ── 构建 stepper ──────────────────────────────────────
+const grid = document.getElementById('inputs-grid');
+PARAMS.forEach(p => {
+  const card = document.createElement('div');
+  card.className = 'input-card' + (p.highlight ? ' highlight' : '');
+  card.innerHTML = `
+    <div class="input-label">${p.label} <span class="input-unit">(${p.unit})</span></div>
+    <div class="stepper">
+      <button type="button" data-k="${p.key}" data-d="-1" aria-label="减少">−</button>
+      <input type="number" id="in-${p.key}" value="${p.def}" step="${p.step}" min="${p.min}" max="${p.max}">
+      <button type="button" data-k="${p.key}" data-d="1" aria-label="增加">＋</button>
+    </div>
+    <div class="step-hint">步长 ${p.step} ${p.unit}</div>`;
+  grid.appendChild(card);
+});
+
+grid.addEventListener('click', e => {
+  const btn = e.target.closest('button[data-k]');
+  if (!btn) return;
+  const p = PARAMS.find(x => x.key === btn.dataset.k);
+  let v = (Math.round((state[p.key] + Number(btn.dataset.d) * p.step) * 1e6) / 1e6);
+  v = Math.min(p.max, Math.max(p.min, v));
+  state[p.key] = v;
+  document.getElementById('in-' + p.key).value = +v.toFixed(4);
+  calc();
+});
+grid.addEventListener('input', e => {
+  const m = e.target.id && e.target.id.match(/^in-(\w+)$/);
+  if (!m) return;
+  const p = PARAMS.find(x => x.key === m[1]);
+  const v = parseFloat(e.target.value);
+  if (!isNaN(v)) { state[p.key] = Math.min(p.max, Math.max(p.min, v)); calc(); }
+});
+grid.addEventListener('change', e => {
+  const m = e.target.id && e.target.id.match(/^in-(\w+)$/);
+  if (!m) return;
+  const p = PARAMS.find(x => x.key === m[1]);
+  document.getElementById('in-' + p.key).value = +state[p.key].toFixed(4);
+});
+
+// ── 财务计算 ──────────────────────────────────────────
+function calcCore(capMW, hours, costW, tariff, omW, taxPct, years) {
+  const capW = capMW * 1e6;
+  const capex = capW * costW;                    // 初始投资（元）
+  const genKWh = capW * hours / 1000;            // 年发电量
+  const revenue = genKWh * tariff;               // 年电费收入
+  const omCost = capW * omW;                     // 年运维
+  const ebt = revenue - omCost;                  // 税前利润
+  const netCF = ebt > 0 ? ebt * (1 - taxPct / 100) : ebt; // 年净现金流
+  return { capex, genKWh, revenue, omCost, ebt, tax: ebt > 0 ? ebt * taxPct / 100 : 0, netCF };
+}
+
+function irr(capex, netCF, years) {
+  if (capex <= 0 || netCF <= 0) return null;
+  const npv = r => -capex + netCF * (1 - Math.pow(1 + r, -years)) / r;
+  let lo = 0, hi = 1;
+  if (npv(hi) > 0) { // IRR 超过 100% 时扩展上限
+    hi = 10;
+    if (npv(hi) < 0) return null;
+  }
+  for (let i = 0; i < 200; i++) {
+    const mid = (lo + hi) / 2;
+    if (npv(mid) > 0) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+function fmtWan(v, digits = 1) {
+  if (v === null || isNaN(v)) return '--';
+  return (v / 1e4).toFixed(digits) + ' 万元';
+}
+function fmtWan0(v) {
+  if (v === null || isNaN(v)) return '--';
+  const w = v / 1e4;
+  return w >= 100 ? Math.round(w).toLocaleString() + ' 万元' : w.toFixed(1) + ' 万元';
+}
+
+function calc() {
+  const c = calcCore(state.capacity, state.hours, state.cost, state.tariff, state.om, state.tax, state.years);
+  const r = irr(c.capex, c.netCF, state.years);
+  const payback = c.netCF > 0 ? c.capex / c.netCF : null;
+  const alloc = c.netCF > 0 ? c.netCF / c.capex : null;
+
+  document.getElementById('kpi-irr').textContent = r === null ? '不适用' : (r * 100).toFixed(2) + '%';
+  document.getElementById('kpi-irr-sub').textContent = `项目期 ${state.years} 年 · 期末无残值`;
+  document.getElementById('kpi-payback').textContent = payback === null ? '无法回收' : payback.toFixed(1) + ' 年';
+  document.getElementById('kpi-alloc').textContent = alloc === null ? '--' : (alloc * 100).toFixed(1) + '%';
+  document.getElementById('kpi-netcf').textContent = fmtWan0(c.netCF);
+  document.getElementById('kpi-netcf-sub').textContent = c.netCF <= 0 ? '税后现金流为负或为零' : '税后 · 全额归属投资方';
+
+  document.getElementById('mid-capex').textContent = fmtWan0(c.capex);
+  document.getElementById('mid-gen').textContent = (c.genKWh / 1e4).toFixed(0) + ' 万 kWh';
+  document.getElementById('mid-rev').textContent = fmtWan0(c.revenue);
+  document.getElementById('mid-om').textContent = fmtWan0(c.omCost);
+  document.getElementById('mid-tax').textContent = fmtWan0(c.tax);
+
+  // 现金流结构条：运维 | 税 | 净现金流（占收入比例）
+  const bar = document.getElementById('flow-bar');
+  const legend = document.getElementById('flow-legend');
+  const segs = [
+    { name: '年运维成本', v: c.omCost, color: '#9a8a80' },
+    { name: '年所得税', v: c.tax, color: '#76819C' },
+    { name: '年净现金流', v: Math.max(c.netCF, 0), color: '#B69C91' },
+  ];
+  const total = segs.reduce((s, x) => s + Math.max(x.v, 0), 0) || 1;
+  bar.innerHTML = segs.map(s =>
+    `<div class="flow-seg" style="width:${(Math.max(s.v, 0) / total * 100).toFixed(2)}%;background:${s.color};">${s.v / total > 0.12 ? fmtWan0(s.v) : ''}</div>`
+  ).join('');
+  legend.innerHTML = `<span style="color:var(--text-secondary);">年收入 ${fmtWan0(c.revenue)} 分解为：</span>` +
+    segs.map(s => `<span><span class="dot" style="background:${s.color};"></span>${s.name} ${fmtWan0(s.v)}</span>`).join('');
+
+  // 敏感性矩阵
+  const tariffs = [state.tariff - 0.05, state.tariff, state.tariff + 0.05].map(v => +v.toFixed(2));
+  const costs = [state.cost - 0.2, state.cost, state.cost + 0.2].map(v => +v.toFixed(1));
+  let html = '<tr><th>电价 \\ 造价</th>' + costs.map(cst => `<th>${cst.toFixed(1)} 元/W</th>`).join('') + '</tr>';
+  tariffs.forEach((tf, i) => {
+    html += `<tr><td class="dim">${tf.toFixed(2)} 元/kWh</td>`;
+    costs.forEach((cst, j) => {
+      const cc = calcCore(state.capacity, state.hours, cst, tf, state.om, state.tax, state.years);
+      const rr = irr(cc.capex, cc.netCF, state.years);
+      const isCenter = i === 1 && j === 1;
+      const cls = isCenter ? 'center-cell' : '';
+      let cell = rr === null ? '--' : (rr * 100).toFixed(1) + '%';
+      if (rr !== null && !isCenter) {
+        const d = (rr - r) * 100;
+        cell += `<span class="delta">${d >= 0 ? '+' : ''}${d.toFixed(1)}pp</span>`;
+      }
+      html += `<td class="${cls}">${cell}</td>`;
+    });
+    html += '</tr>';
+  });
+  document.getElementById('matrix-table').innerHTML = html;
+}
+
+calc();
+</script>
+</body>
+</html>
