@@ -6,7 +6,7 @@
 <title>工商业电站投资收益率简易模型 · 老丁实验室</title>
 <meta name="description" content="工商业分布式光伏电站投资收益率速算模型：装机规模、发电小时、衰减率、造价、自用电价、运维、税率、运营年限等参数可调，支持全量自用与自用/上网拆分两种消纳方式，实时输出 IRR、静态回收期与每年分配率。">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&family=Inter:wght@300;400;500;600;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
 :root {
   --bg: #edeae6;
@@ -26,9 +26,9 @@
   --accent-4: #5c6b80;
   --shadow: rgba(42, 52, 69, 0.06);
   --shadow-hover: rgba(42, 52, 69, 0.12);
-  --sans: 'Inter', 'Noto Sans SC', 'PingFang SC', sans-serif;
-  --serif: 'Noto Serif SC', Georgia, serif;
-  --mono: 'Roboto Mono', monospace;
+  --sans: 'Times New Roman', 'Noto Sans SC', 'PingFang SC', serif;
+  --serif: 'Times New Roman', 'Noto Serif SC', Georgia, serif;
+  --mono: 'Times New Roman', 'Noto Sans SC', serif;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
@@ -63,7 +63,7 @@ body {
 }
 .site-name { font-size: 15px; font-weight: 600; color: #e1dad8; line-height: 1.2; }
 .site-name-en {
-  font-family: var(--mono); font-size: 9px; font-weight: 400;
+  font-family: var(--mono); font-size: 12px; font-weight: 400;
   color: #a8a4a0; letter-spacing: .12em;
   text-transform: uppercase; display: block; margin-top: 1px;
 }
@@ -80,7 +80,7 @@ body {
   padding: 34px 24px 30px; text-align: center; border-bottom: 1px solid var(--border-dark);
 }
 .page-hero-eyebrow {
-  font-family: var(--mono); font-size: 10px; letter-spacing: .2em;
+  font-family: var(--mono); font-size: 12px; letter-spacing: .2em;
   text-transform: uppercase; color: #a8a4a0; margin-bottom: 8px;
 }
 .page-hero h1 {
@@ -100,7 +100,7 @@ body {
 }
 .section-title:first-child { margin-top: 0; }
 .section-title .en {
-  font-family: var(--mono); font-size: 10px; letter-spacing: .16em;
+  font-family: var(--mono); font-size: 12px; letter-spacing: .16em;
   text-transform: uppercase; color: var(--text-muted); font-weight: 400;
 }
 
@@ -128,8 +128,8 @@ body {
 .stepper button:active { background: var(--accent); color: #fff; }
 .stepper input {
   flex: 1; width: 100%; min-width: 0; border: none; text-align: center;
-  font-family: var(--mono); font-size: 16px; font-weight: 500; color: var(--text);
-  background: transparent; padding: 8px 2px;
+  font-family: var(--mono); font-size: 17px; font-weight: 500; color: var(--text);
+  font-variant-numeric: tabular-nums; background: transparent; padding: 8px 2px;
 }
 .stepper input:focus { outline: none; background: var(--accent-2-light); }
 .stepper input::-webkit-outer-spin-button,
@@ -178,6 +178,7 @@ body {
 .kpi-card.primary .kpi-label { color: #a8a4a0; }
 .kpi-value {
   font-family: var(--mono); font-size: 28px; font-weight: 600;
+  font-variant-numeric: tabular-nums;
   color: var(--text); margin-top: 4px; line-height: 1.2;
 }
 .kpi-card.primary .kpi-value { color: #e1dad8; }
@@ -193,14 +194,14 @@ body {
   padding: 10px 12px; text-align: center;
 }
 .mid-label { font-size: 12px; color: var(--text-secondary); }
-.mid-value { font-family: var(--mono); font-size: 16px; font-weight: 500; color: var(--text); margin-top: 2px; }
+.mid-value { font-family: var(--mono); font-size: 17px; font-weight: 500; color: var(--text); margin-top: 2px; font-variant-numeric: tabular-nums; }
 .mid-sub { font-size: 12px; color: var(--text-muted); }
 
 /* 现金流结构条 */
 .flow-bar-wrap { margin-top: 14px; }
 .flow-bar {
   display: flex; height: 34px; border-radius: 8px; overflow: hidden;
-  border: 1px solid var(--border); font-family: var(--mono); font-size: 12px;
+  border: 1px solid var(--border); font-family: var(--mono); font-size: 13px;
 }
 .flow-seg {
   display: flex; align-items: center; justify-content: center;
@@ -225,11 +226,12 @@ table.matrix {
 }
 table.matrix th, table.matrix td {
   border: 1px solid var(--border); padding: 9px 12px;
-  font-family: var(--mono); font-size: 14px; text-align: center;
+  font-family: var(--mono); font-size: 15px; text-align: center;
+  font-variant-numeric: tabular-nums;
 }
 table.matrix th {
   background: var(--accent-2-light); color: var(--accent-4);
-  font-size: 13.5px; font-weight: 600; white-space: nowrap;
+  font-size: 15px; font-weight: 600; white-space: nowrap;
 }
 table.matrix td.dim { font-family: var(--sans); font-size: 13px; color: var(--text-secondary); white-space: nowrap; }
 table.matrix td.center-cell {
