@@ -137,6 +137,8 @@ body {
 .stepper input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .step-hint { font-size: 12px; color: var(--text-muted); margin-top: 5px; text-align: center; }
 .input-card.highlight { border-color: var(--accent); background: #f4efe9; }
+.input-label.sub { margin-top: 12px; }
+.input-label.sub .input-unit { color: var(--text-muted); }
 
 /* 消纳方式控制条 */
 .consumption-bar {
@@ -543,7 +545,32 @@ function makeCard(p, highlight) {
   return card;
 }
 const grid = document.getElementById('inputs-grid');
-PARAMS.forEach(p => grid.appendChild(makeCard(p, p.highlight)));
+// 电价 + 电价年降幅合并为同一格
+function makeCombinedCard(p1, p2) {
+  const card = document.createElement('div');
+  card.className = 'input-card' + (p1.highlight ? ' highlight' : '');
+  card.innerHTML = `
+    <div class="input-label">${p1.label} <span class="input-unit">(${p1.unit})</span></div>
+    <div class="stepper">
+      <button type="button" data-k="${p1.key}" data-d="-1" aria-label="减少">−</button>
+      <input type="number" id="in-${p1.key}" value="${p1.def.toFixed(p1.dec)}" step="${p1.step}" min="${p1.min}" max="${p1.max}">
+      <button type="button" data-k="${p1.key}" data-d="1" aria-label="增加">＋</button>
+    </div>
+    <div class="input-label sub">${p2.label} <span class="input-unit">(${p2.unit})</span></div>
+    <div class="stepper">
+      <button type="button" data-k="${p2.key}" data-d="-1" aria-label="减少">−</button>
+      <input type="number" id="in-${p2.key}" value="${p2.def.toFixed(p2.dec)}" step="${p2.step}" min="${p2.min}" max="${p2.max}">
+      <button type="button" data-k="${p2.key}" data-d="1" aria-label="增加">＋</button>
+    </div>`;
+  return card;
+}
+PARAMS.filter(p => p.key !== 'tariffDrop').forEach(p => {
+  if (p.key === 'tariff') {
+    grid.appendChild(makeCombinedCard(p, PARAMS.find(x => x.key === 'tariffDrop')));
+  } else {
+    grid.appendChild(makeCard(p, p.highlight));
+  }
+});
 const splitBox = document.getElementById('split-inputs');
 SPLIT_PARAMS.forEach(p => splitBox.appendChild(makeCard(p, true)));
 const finBox = document.getElementById('lev-controls');
