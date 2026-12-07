@@ -163,6 +163,9 @@ body {
 .split-inputs { display: flex; gap: 12px; flex: 1; min-width: 320px; flex-wrap: wrap; }
 .split-inputs .input-card { flex: 1; min-width: 150px; padding: 10px 12px 12px; }
 .split-inputs.hidden { display: none; }
+#lev-controls { flex: 0 0 auto; min-width: 0; gap: 10px; flex-wrap: nowrap; }
+#lev-controls .input-card { flex: 0 1 200px; min-width: 150px; padding: 8px 10px 10px; }
+#lev-controls .stepper input { font-size: 16px; }
 
 /* KPI 区 */
 .kpi-grid {
@@ -203,6 +206,10 @@ body.fin .result-block.lev-block { display: block; }
   padding: 16px 14px 14px; text-align: center; box-shadow: var(--shadow);
 }
 .kpi-card.primary { background: var(--bg-dark); border-color: var(--bg-dark); }
+.kpi-card.lev-primary { background: var(--accent); border-color: var(--accent); }
+.kpi-card.lev-primary .kpi-label { color: rgba(255,255,255,.88); }
+.kpi-card.lev-primary .kpi-value { color: #fff; }
+.kpi-card.lev-primary .kpi-sub { color: rgba(255,255,255,.82); }
 .kpi-label { font-size: 13px; color: var(--text-secondary); font-weight: 500; }
 .kpi-card.primary .kpi-label { color: #a8a4a0; }
 .kpi-value {
@@ -414,7 +421,7 @@ table.matrix td .delta { font-size: 12px; color: var(--text-muted); font-family:
       <span class="block-note">等额本息 15 年 · 利息税前扣除</span>
     </div>
     <div class="kpi-grid">
-      <div class="kpi-card primary">
+      <div class="kpi-card lev-primary">
         <div class="kpi-label">资本金回报率</div>
         <div class="kpi-value" id="kpi-eirr">--</div>
         <div class="kpi-sub" id="kpi-eirr-sub">自有资金 IRR · 期末无残值</div>
@@ -425,14 +432,14 @@ table.matrix td .delta { font-size: 12px; color: var(--text-muted); font-family:
         <div class="kpi-sub" id="kpi-epayback-sub">含本息偿还 · 覆盖自有资金</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">息后资本金分配率</div>
+        <div class="kpi-label">资本金分配率</div>
         <div class="kpi-value" id="kpi-ealloc">--</div>
-        <div class="kpi-sub" id="kpi-ealloc-sub">息后净现金流 ÷ 自有资金</div>
+        <div class="kpi-sub" id="kpi-ealloc-sub">本息后净现金流 ÷ 自有资金</div>
       </div>
       <div class="kpi-card">
-        <div class="kpi-label">息后净现金流</div>
+        <div class="kpi-label">本息后净现金流</div>
         <div class="kpi-value" id="kpi-eacf">--</div>
-        <div class="kpi-sub" id="kpi-eacf-sub">首年 · 不扣本金</div>
+        <div class="kpi-sub" id="kpi-eacf-sub">首年 · 已扣利息与还本</div>
       </div>
     </div>
   </div>
@@ -474,7 +481,7 @@ table.matrix td .delta { font-size: 12px; color: var(--text-muted); font-family:
       <li><b>消纳方式</b>：全量自用时全部电量按自发自用电价结算；关闭开关后按「自用比例 × 自用电价 ＋ 余电比例 × 上网电价」加权，综合电价在收入卡片下方显示。</li>
       <li><b>两部分结果</b>：A 全投资收益率不含融资，衡量项目本身回报；B 杠杆收益率仅在打开「含融资」时显示，衡量自有资金回报，融资比例与利率在开关旁同一行调节。</li>
       <li><b>融资假设</b>：贷款期限固定按 <b>15 年等额本息</b>，利息计入财务费用、可在所得税前扣除；<b>资本金 = 总投资 − 贷款</b>。全投资 IRR 的所得税不扣利息（项目财务评价通行做法），资本金回报率用「收入 − 运维 − 利息 − 所得税 − 还本」的权益现金流求解。</li>
-      <li><b>四个杠杆指标</b>：<b>资本金回报率</b>＝自有资金 IRR；<b>资本金回收期</b>＝累计权益净现金流（含本息偿还）覆盖自有资金的年份；<b>息后净现金流</b>＝收入 − 运维 − 利息 − 所得税（不扣本金）；<b>息后资本金分配率</b>＝息后净现金流 ÷ 自有资金，另附全周期均值。</li>
+      <li><b>四个杠杆指标</b>：<b>资本金回报率</b>＝自有资金 IRR；<b>资本金回收期</b>＝累计权益净现金流覆盖自有资金的年份；<b>本息后净现金流</b>＝收入 − 运维 − 利息 − 所得税 − 还本；<b>资本金分配率</b>＝本息后净现金流 ÷ 自有资金，另附全周期均值。</li>
       <li><b>税基</b>＝电费收入 − 运维成本（融资口径再减利息）；净现金流＝税基 ×（1−当年税率），<b>不考虑折旧抵税、增值税与融资手续费</b>。全投资口径的<b>每年分配率</b>＝首年净现金流 ÷ 总投资。</li>
       <li><b>IRR</b>：期初一次性投入，按逐年（含衰减）现金流数值求解 NPV=0，期末无残值；<b>静态回收期</b>按累计现金流线性插值。</li>
       <li>未建模项：屋顶租金、保险、逆变器更换、业主停产风险、限电与电价退坡、流动资金与建设期；实际决策请以尽调现金流表为准。</li>
@@ -698,13 +705,13 @@ function calc() {
   const cfsE = fs.map(f => f.cfEq);
   const rE = irrOf(b.equity, cfsE);
   const pbE = paybackOf(b.equity, cfsE);
-  const ai0 = f0.afterInt, aiAvg = mean(fs.map(f => f.afterInt));
+  const ai0 = cfsE[0], aiAvg = mean(cfsE);   // 本息后净现金流（扣利息、税与还本）
   document.getElementById('kpi-eirr').textContent = rE === null ? '无法回收' : (rE * 100).toFixed(2) + '%';
   document.getElementById('kpi-eirr-sub').textContent = `自有资金 ${fmtWan0(b.equity)} · 全投资 ${rF === null ? '--' : (rF * 100).toFixed(2) + '%'}`;
   document.getElementById('kpi-epayback').textContent = pbE === null ? '＞ ' + state.years + ' 年' : pbE.toFixed(1) + ' 年';
   document.getElementById('kpi-epayback-sub').textContent = `含本息偿还 · 首年权益 ${fmtWan0(cfsE[0])}`;
   document.getElementById('kpi-ealloc').textContent = b.equity > 0 ? (ai0 / b.equity * 100).toFixed(1) + '%' : '--';
-  document.getElementById('kpi-ealloc-sub').textContent = `首年 · 均值 ${b.equity > 0 ? (aiAvg / b.equity * 100).toFixed(1) + '%' : '--'}（不扣本金）`;
+  document.getElementById('kpi-ealloc-sub').textContent = `首年 · 均值 ${b.equity > 0 ? (aiAvg / b.equity * 100).toFixed(1) + '%' : '--'}（已扣本息）`;
   document.getElementById('kpi-eacf').textContent = fmtWan0(ai0);
   document.getElementById('kpi-eacf-sub').textContent = `首年 · 均值 ${fmtWan0(aiAvg)} · ÷自有资金即分配率`;
 
