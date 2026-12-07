@@ -169,6 +169,44 @@ body {
   display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
   margin-top: 4px;
 }
+.kpi-grid.three { grid-template-columns: repeat(3, 1fr); }
+
+/* 结果分区 */
+.result-block { margin-bottom: 18px; }
+.result-block.lev-block {
+  display: none;
+  background: #faf7f4; border: 1px solid var(--border); border-radius: 12px;
+  padding: 14px 14px 16px;
+}
+body.fin .result-block.lev-block { display: block; }
+.hidden { display: none !important; }
+.block-head { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; flex-wrap: wrap; }
+.block-tag {
+  width: 21px; height: 21px; border-radius: 6px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--bg-dark); color: #e1dad8;
+  font-family: var(--mono); font-size: 13px; font-weight: 600;
+}
+.block-tag.lev { background: var(--accent); color: #fff; }
+.block-title { font-size: 16px; font-weight: 600; color: var(--text); }
+.block-note { font-size: 12px; color: var(--text-muted); }
+.lev-controls {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 240px));
+  gap: 12px; margin-bottom: 12px;
+}
+
+/* 分段切换 */
+.seg {
+  display: inline-flex; border: 1px solid var(--border); border-radius: 7px;
+  overflow: hidden; margin-left: 6px; vertical-align: 2px;
+}
+.seg button {
+  border: none; background: #fff; color: var(--text-secondary);
+  font-family: var(--sans); font-size: 12px; padding: 4px 11px; cursor: pointer;
+  transition: all .15s;
+}
+.seg button + button { border-left: 1px solid var(--border); }
+.seg button.active { background: var(--accent-2-light); color: var(--accent-4); font-weight: 600; }
 .kpi-card {
   background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px;
   padding: 16px 14px 14px; text-align: center; box-shadow: var(--shadow);
@@ -187,11 +225,11 @@ body {
 
 /* 中间量 */
 .mid-grid {
-  display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 12px;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-top: 4px;
 }
-.mid-grid.fin { grid-template-columns: repeat(4, 1fr); }
+body.fin .mid-grid { grid-template-columns: repeat(4, 1fr); }
 .mid-item.fin-only { display: none; }
-.mid-grid.fin .mid-item.fin-only { display: block; }
+body.fin .mid-item.fin-only { display: block; }
 .mid-item {
   background: var(--bg-surface); border: 1px solid var(--border); border-radius: 8px;
   padding: 10px 12px; text-align: center;
@@ -273,6 +311,7 @@ table.matrix td .delta { font-size: 12px; color: var(--text-muted); font-family:
 @media (max-width: 860px) {
   .inputs-grid { grid-template-columns: repeat(2, 1fr); }
   .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .kpi-grid.three { grid-template-columns: repeat(3, 1fr); }
   .mid-grid { grid-template-columns: repeat(3, 1fr); }
   .page-hero h1 { font-size: 30px; }
   .consumption-bar { gap: 12px; }
@@ -281,9 +320,11 @@ table.matrix td .delta { font-size: 12px; color: var(--text-muted); font-family:
   .main { padding: 20px 14px 36px; }
   .page-hero h1 { font-size: 26px; }
   .kpi-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .kpi-grid.three { grid-template-columns: 1fr 1fr; }
   .kpi-value { font-size: 24px; }
   .mid-grid { grid-template-columns: 1fr 1fr; }
   .inputs-grid { grid-template-columns: 1fr; }
+  .lev-controls { grid-template-columns: 1fr; }
   .stepper button { width: 46px; }
   .section-title { font-size: 21px; }
   .split-inputs, .split-inputs .input-card { min-width: 100%; }
@@ -330,53 +371,88 @@ table.matrix td .delta { font-size: 12px; color: var(--text-muted); font-family:
     <div class="split-inputs hidden" id="split-inputs"></div>
   </div>
 
-  <!-- 融资方式 -->
+  <!-- 融资开关 -->
   <div class="consumption-bar">
     <div class="switch-wrap">
       <label class="switch">
-        <input type="checkbox" id="financing" checked>
+        <input type="checkbox" id="financing">
         <span class="slider-sw"></span>
       </label>
       <span class="switch-label">含融资</span>
     </div>
-    <span class="switch-hint" id="fin-hint">当前：按 80% 贷款、4% 利率、15 年等额本息测算资本金 IRR</span>
-    <div class="split-inputs hidden" id="fin-inputs"></div>
+    <span class="switch-hint" id="fin-hint">当前：全自有资金，仅展示全投资收益率</span>
   </div>
 
   <!-- 测算结果 -->
   <h2 class="section-title">测算结果 <span class="en">Results</span></h2>
-  <div class="kpi-grid">
-    <div class="kpi-card primary">
-      <div class="kpi-label" id="kpi-irr-label">资本金 IRR</div>
-      <div class="kpi-value" id="kpi-irr">--</div>
-      <div class="kpi-sub" id="kpi-irr-sub">含发电衰减 · 期末无残值</div>
+
+  <!-- A · 全投资 -->
+  <div class="result-block">
+    <div class="block-head">
+      <span class="block-tag">A</span>
+      <span class="block-title">全投资收益率</span>
+      <span class="block-note">不含融资 · 全自有资金口径</span>
     </div>
-    <div class="kpi-card">
-      <div class="kpi-label">静态回收期</div>
-      <div class="kpi-value" id="kpi-payback">--</div>
-      <div class="kpi-sub" id="kpi-payback-sub">累计净现金流覆盖初始投资</div>
+    <div class="kpi-grid">
+      <div class="kpi-card primary">
+        <div class="kpi-label">全投资 IRR</div>
+        <div class="kpi-value" id="kpi-firr">--</div>
+        <div class="kpi-sub" id="kpi-firr-sub">含衰减 · 期末无残值</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">静态回收期</div>
+        <div class="kpi-value" id="kpi-fpayback">--</div>
+        <div class="kpi-sub">累计净现金流覆盖总投资</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">每年分配率</div>
+        <div class="kpi-value" id="kpi-falloc">--</div>
+        <div class="kpi-sub" id="kpi-falloc-sub">首年净现金流 ÷ 总投资</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">年净现金流</div>
+        <div class="kpi-value" id="kpi-fcf">--</div>
+        <div class="kpi-sub" id="kpi-fcf-sub">首年 · 税后</div>
+      </div>
     </div>
-    <div class="kpi-card">
-      <div class="kpi-label">每年分配率</div>
-      <div class="kpi-value" id="kpi-alloc">--</div>
-      <div class="kpi-sub" id="kpi-alloc-sub">首年净现金流 ÷ 初始投资</div>
+  </div>
+
+  <!-- B · 杠杆 -->
+  <div class="result-block lev-block">
+    <div class="block-head">
+      <span class="block-tag lev">B</span>
+      <span class="block-title">杠杆收益率（含融资）</span>
+      <span class="block-note">等额本息 15 年 · 利息税前扣除</span>
     </div>
-    <div class="kpi-card">
-      <div class="kpi-label">年净现金流</div>
-      <div class="kpi-value" id="kpi-netcf">--</div>
-      <div class="kpi-sub" id="kpi-netcf-sub">首年 · 税后</div>
+    <div class="lev-controls" id="lev-controls"></div>
+    <div class="kpi-grid three">
+      <div class="kpi-card primary">
+        <div class="kpi-label">资本金回报率</div>
+        <div class="kpi-value" id="kpi-eirr">--</div>
+        <div class="kpi-sub" id="kpi-eirr-sub">自有资金 IRR · 期末无残值</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">资本金回收期</div>
+        <div class="kpi-value" id="kpi-epayback">--</div>
+        <div class="kpi-sub" id="kpi-epayback-sub">含本息偿还 · 覆盖自有资金</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">息后资本金分配率</div>
+        <div class="kpi-value" id="kpi-ealloc">--</div>
+        <div class="kpi-sub" id="kpi-ealloc-sub">息后净现金流 ÷ 自有资金</div>
+      </div>
     </div>
   </div>
 
   <div class="mid-grid" id="mid-grid">
     <div class="mid-item"><div class="mid-label">初始总投资</div><div class="mid-value" id="mid-capex">--</div></div>
-    <div class="mid-item fin-only"><div class="mid-label">自有资金</div><div class="mid-value" id="mid-equity">--</div></div>
+    <div class="mid-item fin-only"><div class="mid-label">自有资金</div><div class="mid-value" id="mid-equity">--</div><div class="mid-sub" id="mid-equity-sub"></div></div>
     <div class="mid-item fin-only"><div class="mid-label">贷款额</div><div class="mid-value" id="mid-loan">--</div><div class="mid-sub" id="mid-loan-sub"></div></div>
     <div class="mid-item fin-only"><div class="mid-label">首年还本付息</div><div class="mid-value" id="mid-debt">--</div><div class="mid-sub" id="mid-debt-sub"></div></div>
     <div class="mid-item"><div class="mid-label">首年发电量</div><div class="mid-value" id="mid-gen">--</div><div class="mid-sub" id="mid-gen-sub"></div></div>
     <div class="mid-item"><div class="mid-label">首年电费收入</div><div class="mid-value" id="mid-rev">--</div><div class="mid-sub" id="mid-rev-sub"></div></div>
     <div class="mid-item"><div class="mid-label">年运维成本</div><div class="mid-value" id="mid-om">--</div></div>
-    <div class="mid-item"><div class="mid-label">首年所得税</div><div class="mid-value" id="mid-tax">--</div></div>
+    <div class="mid-item"><div class="mid-label">首年所得税</div><div class="mid-value" id="mid-tax">--</div><div class="mid-sub" id="mid-tax-sub"></div></div>
   </div>
 
   <div class="flow-bar-wrap">
@@ -385,7 +461,12 @@ table.matrix td .delta { font-size: 12px; color: var(--text-muted); font-family:
   </div>
 
   <!-- 敏感性 -->
-  <h2 class="section-title">敏感性矩阵 <span class="en">Sensitivity · IRR</span></h2>
+  <h2 class="section-title">敏感性矩阵 <span class="en">Sensitivity</span>
+    <span class="seg" id="matrix-seg">
+      <button type="button" data-metric="full" class="active">全投资 IRR</button>
+      <button type="button" data-metric="lev">资本金回报率</button>
+    </span>
+  </h2>
   <div class="matrix-wrap">
     <table class="matrix" id="matrix-table"></table>
   </div>
@@ -397,10 +478,11 @@ table.matrix td .delta { font-size: 12px; color: var(--text-muted); font-family:
     <ul>
       <li><b>发电量衰减</b>：首年满发，<b>次年起</b>按设定衰减率逐年递减（0.4%/年时第 25 年约为首年的 90.8%），运维费不随发电量变化。</li>
       <li><b>消纳方式</b>：全量自用时全部电量按自发自用电价结算；关闭开关后按「自用比例 × 自用电价 ＋ 余电比例 × 上网电价」加权，综合电价在收入卡片下方显示。</li>
-      <li><b>融资</b>：打开开关后按等额本息还款，利息计入财务费用、可在所得税前扣除；<b>资本金 = 总投资 − 贷款</b>。全投资 IRR 仍按不扣利息的所得税口径计算（项目财务评价通行做法），资本金 IRR 用「收入 − 运维 − 利息 − 所得税 − 还本」的权益现金流求解。</li>
-      <li><b>税基</b>＝电费收入 − 运维成本（融资口径再减利息）；净现金流＝税基 ×（1−税率），<b>不考虑折旧抵税、增值税与融资手续费</b>。</li>
-      <li><b>IRR</b>：期初一次性投入（全投资口径为总投资，资本金口径为自有资金），按逐年（含衰减）现金流数值求解 NPV=0，期末无残值。</li>
-      <li><b>静态回收期</b>：累计净现金流首次覆盖投入的年份（线性插值），融资口径下为权益现金流覆盖自有资金；<b>每年分配率</b>取首年值，并附全周期平均值。</li>
+      <li><b>两部分结果</b>：A 全投资收益率不含融资，衡量项目本身回报；B 杠杆收益率仅在打开「含融资」时显示，衡量自有资金回报，含融资比例与融资利率两项可调。</li>
+      <li><b>融资假设</b>：贷款期限固定按 <b>15 年等额本息</b>，利息计入财务费用、可在所得税前扣除；<b>资本金 = 总投资 − 贷款</b>。全投资 IRR 的所得税不扣利息（项目财务评价通行做法），资本金回报率用「收入 − 运维 − 利息 − 所得税 − 还本」的权益现金流求解。</li>
+      <li><b>三个杠杆指标</b>：<b>资本金回报率</b>＝自有资金 IRR；<b>资本金回收期</b>＝累计权益净现金流（含本息偿还）覆盖自有资金的年份；<b>息后资本金分配率</b>＝（收入 − 运维 − 利息 − 所得税）÷ 自有资金，<b>不扣本金</b>，另附全周期均值。</li>
+      <li><b>税基</b>＝电费收入 − 运维成本（融资口径再减利息）；净现金流＝税基 ×（1−税率），<b>不考虑折旧抵税、增值税与融资手续费</b>。全投资口径的<b>每年分配率</b>＝首年净现金流 ÷ 总投资。</li>
+      <li><b>IRR</b>：期初一次性投入，按逐年（含衰减）现金流数值求解 NPV=0，期末无残值；<b>静态回收期</b>按累计现金流线性插值。</li>
       <li>未建模项：屋顶租金、保险、逆变器更换、业主停产风险、限电与电价退坡、流动资金与建设期；实际决策请以尽调现金流表为准。</li>
     </ul>
   </div>
@@ -431,16 +513,16 @@ const SPLIT_PARAMS = [
   { key: 'feedIn',  label: '上网电价', unit: '元/kWh',  def: 0.20, step: 0.01, min: 0.01, max: 2 },
 ];
 const FIN_PARAMS = [
-  { key: 'finRatio', label: '融资比例', unit: '%',   def: 80, step: 5,   min: 0,  max: 90 },
-  { key: 'finRate',  label: '融资利率', unit: '%',   def: 4,  step: 0.1, min: 0,  max: 15 },
-  { key: 'loanTerm', label: '贷款年限', unit: '年',  def: 15, step: 1,   min: 1,  max: 30 },
+  { key: 'finRatio', label: '融资比例', unit: '%', def: 80, step: 5,   min: 0,  max: 90 },
+  { key: 'finRate',  label: '融资利率', unit: '%', def: 4,  step: 0.1, min: 0,  max: 20 },
 ];
+const LOAN_TERM = 15;   // 贷款期限固定 15 年等额本息
 const state = {};
 PARAMS.forEach(p => state[p.key] = p.def);
 SPLIT_PARAMS.forEach(p => state[p.key] = p.def);
 FIN_PARAMS.forEach(p => state[p.key] = p.def);
 state.fullSelf = true;
-state.financing = true;
+state.financing = false;
 
 // ── 构建 stepper ──────────────────────────────────────
 function makeCard(p, highlight) {
@@ -459,8 +541,8 @@ const grid = document.getElementById('inputs-grid');
 PARAMS.forEach(p => grid.appendChild(makeCard(p, p.highlight)));
 const splitBox = document.getElementById('split-inputs');
 SPLIT_PARAMS.forEach(p => splitBox.appendChild(makeCard(p, true)));
-const finBox = document.getElementById('fin-inputs');
-FIN_PARAMS.forEach(p => finBox.appendChild(makeCard(p, true)));
+const finBox = document.getElementById('lev-controls');
+FIN_PARAMS.forEach(p => finBox.appendChild(makeCard(p, false)));
 
 function allParams(k) { return PARAMS.find(x => x.key === k) || SPLIT_PARAMS.find(x => x.key === k) || FIN_PARAMS.find(x => x.key === k); }
 
@@ -501,13 +583,21 @@ fullSelfBox.addEventListener('change', () => {
   calc();
 });
 
-// ── 融资开关 ──────────────────────────────────────────
+// ── 开关 ──────────────────────────────────────────────
 const finSwitch = document.getElementById('financing');
 const finHint = document.getElementById('fin-hint');
-const midGrid = document.getElementById('mid-grid');
+const segBox = document.getElementById('matrix-seg');
+let matrixMetric = 'full';
+
 finSwitch.addEventListener('change', () => {
   state.financing = finSwitch.checked;
-  finBox.classList.toggle('hidden', !state.financing);
+  matrixMetric = state.financing ? 'lev' : 'full';
+  calc();
+});
+segBox.addEventListener('click', e => {
+  const btn = e.target.closest('button[data-metric]');
+  if (!btn) return;
+  matrixMetric = btn.dataset.metric;
   calc();
 });
 
@@ -526,7 +616,7 @@ function build(p) {
   const loan = capex * ratio;
   const equity = capex - loan;
   const rate = p.finRate / 100;
-  const term = Math.max(1, Math.min(p.loanTerm, p.years));
+  const term = Math.max(1, Math.min(LOAN_TERM, p.years));
   const ann = loan > 0 ? (rate > 0 ? loan * rate / (1 - Math.pow(1 + rate, -term)) : loan / term) : 0;
   let bal = loan;
 
@@ -547,13 +637,15 @@ function build(p) {
     }
     const ebtEq = rev - om - interest;
     const taxEq = ebtEq > 0 ? ebtEq * p.tax / 100 : 0;
-    const cfEq = ebtEq - taxEq - principal;
-    flows.push({ y, genY, rev, om, interest, principal, tax: fin ? taxEq : taxFull, cfFull, cfEq });
+    const cfEq = ebtEq - taxEq - principal;      // 权益净现金流（扣本息）
+    const afterInt = ebtEq - taxEq;              // 息后净现金流（不扣本金）
+    flows.push({ y, genY, rev, om, interest, principal, tax: fin ? taxEq : taxFull, taxEq, cfFull, cfEq, afterInt });
   }
   return { capex, gen0, om, priceMix, selfUse, feedRatio, loan, equity, ann, term, flows };
 }
 
 function irrOf(invest, cfs) {
+  if (invest <= 0) return null;
   const npv = r => -invest + cfs.reduce((s, c, i) => s + c / Math.pow(1 + r, i + 1), 0);
   let lo = -0.95, hi = 1;
   if (npv(hi) > 0) { hi = 10; if (npv(hi) < 0) return null; }
@@ -566,14 +658,12 @@ function irrOf(invest, cfs) {
 }
 
 function paybackOf(invest, cfs) {
+  if (invest <= 0) return 0;
   let cum = 0;
   for (let i = 0; i < cfs.length; i++) {
     const prev = cum;
     cum += cfs[i];
-    if (cum >= invest) {
-      const need = invest - prev;
-      return i + (need / cfs[i]);
-    }
+    if (cum >= invest) return i + (invest - prev) / cfs[i];
   }
   return null;
 }
@@ -584,53 +674,44 @@ function fmtWan0(v) {
   return Math.abs(w) >= 100 ? Math.round(w).toLocaleString() + ' 万元' : w.toFixed(1) + ' 万元';
 }
 
-function metricOf(b, fin) {
-  if (!fin) return { invest: b.capex, cfs: b.flows.map(f => f.cfFull), irr: irrOf(b.capex, b.flows.map(f => f.cfFull)) };
-  const cfs = b.flows.map(f => f.cfEq);
-  return { invest: b.equity, cfs, irr: irrOf(b.equity, cfs) };
-}
-
 function calc() {
   const fin = !!state.financing;
   const b = build(state);
   const fs = b.flows;
   const f0 = fs[0];
-  const m = metricOf(b, fin);
-  const cfs = m.cfs;
-  const r = m.irr;
-  const rFull = fin ? irrOf(b.capex, fs.map(f => f.cfFull)) : r;
-  const payback = paybackOf(m.invest, cfs);
-  const cf0 = cfs[0];
-  const alloc0 = m.invest > 0 ? cf0 / m.invest : null;
-  const cfAvg = cfs.reduce((s, c) => s + c, 0) / cfs.length;
-  const allocAvg = m.invest > 0 ? cfAvg / m.invest : null;
+  const mean = a => a.reduce((s, x) => s + x, 0) / a.length;
 
-  finBox.classList.toggle('hidden', !fin);
-  midGrid.classList.toggle('fin', fin);
-  finHint.textContent = fin
-    ? `当前：${state.finRatio}% 贷款、${state.finRate}% 利率、${b.term} 年等额本息，输出资本金 IRR`
-    : '当前：全自有资金，输出全投资 IRR';
+  // ── A 全投资
+  const cfsF = fs.map(f => f.cfFull);
+  const rF = irrOf(b.capex, cfsF);
+  const pbF = paybackOf(b.capex, cfsF);
+  const cfF0 = cfsF[0], cfFavg = mean(cfsF);
+  document.getElementById('kpi-firr').textContent = rF === null ? '无法回收' : (rF * 100).toFixed(2) + '%';
+  document.getElementById('kpi-firr-sub').textContent = `含衰减 ${state.decay}%/年 · 期末无残值`;
+  document.getElementById('kpi-fpayback').textContent = pbF === null ? '＞ ' + state.years + ' 年' : pbF.toFixed(1) + ' 年';
+  document.getElementById('kpi-falloc').textContent = b.capex > 0 ? (cfF0 / b.capex * 100).toFixed(1) + '%' : '--';
+  document.getElementById('kpi-falloc-sub').textContent = `首年 · 均值 ${b.capex > 0 ? (cfFavg / b.capex * 100).toFixed(1) + '%' : '--'}`;
+  document.getElementById('kpi-fcf').textContent = fmtWan0(cfF0);
+  document.getElementById('kpi-fcf-sub').textContent = `首年 · 均值 ${fmtWan0(cfFavg)}`;
 
-  document.getElementById('kpi-irr-label').textContent = fin ? '资本金 IRR' : '全投资 IRR';
-  document.getElementById('kpi-irr').textContent = r === null ? '无法回收' : (r * 100).toFixed(2) + '%';
-  document.getElementById('kpi-irr-sub').textContent = fin
-    ? `全投资 ${rFull === null ? '--' : (rFull * 100).toFixed(2) + '%'} · 含衰减 ${state.decay}%/年`
-    : `含衰减 ${state.decay}%/年 · 期末无残值`;
-  document.getElementById('kpi-payback').textContent = payback === null ? '＞ ' + state.years + ' 年' : payback.toFixed(1) + ' 年';
-  document.getElementById('kpi-payback-sub').textContent = fin
-    ? '累计权益净现金流覆盖自有资金'
-    : '累计净现金流覆盖初始投资';
-  document.getElementById('kpi-alloc').textContent = alloc0 === null ? '--' : (alloc0 * 100).toFixed(1) + '%';
-  document.getElementById('kpi-alloc-sub').textContent = `${fin ? '首年 · 自有资金口径' : '首年'} · 均值 ${(allocAvg * 100).toFixed(1)}%`;
-  document.getElementById('kpi-netcf').textContent = fmtWan0(cf0);
-  document.getElementById('kpi-netcf-sub').textContent = cf0 <= 0
-    ? '首年现金流为负'
-    : `${fin ? '首年权益现金流' : '首年税后'} · 均值 ${fmtWan0(cfAvg)}`;
+  // ── B 杠杆
+  const cfsE = fs.map(f => f.cfEq);
+  const rE = irrOf(b.equity, cfsE);
+  const pbE = paybackOf(b.equity, cfsE);
+  const ai0 = f0.afterInt, aiAvg = mean(fs.map(f => f.afterInt));
+  document.getElementById('kpi-eirr').textContent = rE === null ? '无法回收' : (rE * 100).toFixed(2) + '%';
+  document.getElementById('kpi-eirr-sub').textContent = `自有资金 ${fmtWan0(b.equity)} · 全投资 ${rF === null ? '--' : (rF * 100).toFixed(2) + '%'}`;
+  document.getElementById('kpi-epayback').textContent = pbE === null ? '＞ ' + state.years + ' 年' : pbE.toFixed(1) + ' 年';
+  document.getElementById('kpi-epayback-sub').textContent = `含本息偿还 · 首年权益 ${fmtWan0(cfsE[0])}`;
+  document.getElementById('kpi-ealloc').textContent = b.equity > 0 ? (ai0 / b.equity * 100).toFixed(1) + '%' : '--';
+  document.getElementById('kpi-ealloc-sub').textContent = `首年 · 均值 ${b.equity > 0 ? (aiAvg / b.equity * 100).toFixed(1) + '%' : '--'}（不扣本金）`;
 
+  // ── 中间量
   document.getElementById('mid-capex').textContent = fmtWan0(b.capex);
   document.getElementById('mid-equity').textContent = fmtWan0(b.equity);
+  document.getElementById('mid-equity-sub').textContent = `${100 - state.finRatio}% 自筹`;
   document.getElementById('mid-loan').textContent = fmtWan0(b.loan);
-  document.getElementById('mid-loan-sub').textContent = `${state.finRatio}% 融资 · ${b.term} 年`;
+  document.getElementById('mid-loan-sub').textContent = `${state.finRatio}% · ${b.term} 年`;
   document.getElementById('mid-debt').textContent = fmtWan0(f0.interest + f0.principal);
   document.getElementById('mid-debt-sub').textContent = `息 ${fmtWan0(f0.interest)} / 本 ${fmtWan0(f0.principal)}`;
   document.getElementById('mid-gen').textContent = (f0.genY / 1e4).toFixed(0) + ' 万 kWh';
@@ -639,8 +720,17 @@ function calc() {
   document.getElementById('mid-rev-sub').textContent = `综合价 ${b.priceMix.toFixed(3)} 元/kWh`;
   document.getElementById('mid-om').textContent = fmtWan0(f0.om);
   document.getElementById('mid-tax').textContent = fmtWan0(f0.tax);
+  document.getElementById('mid-tax-sub').textContent = fin ? '息后口径（含利息抵扣）' : '息前口径';
 
-  // 现金流结构条
+  // ── 显隐
+  document.body.classList.toggle('fin', fin);
+  segBox.classList.toggle('hidden', !fin);
+  [...segBox.querySelectorAll('button')].forEach(bt => bt.classList.toggle('active', bt.dataset.metric === matrixMetric));
+  finHint.textContent = fin
+    ? `当前：${state.finRatio}% 贷款 · ${state.finRate}% 利率 · ${LOAN_TERM} 年等额本息`
+    : '当前：全自有资金，仅展示全投资收益率';
+
+  // ── 现金流结构条
   const bar = document.getElementById('flow-bar');
   const legend = document.getElementById('flow-legend');
   const segs = [
@@ -650,8 +740,10 @@ function calc() {
   if (fin) {
     segs.push({ name: '利息', v: f0.interest, color: '#8B8471' });
     segs.push({ name: '还本', v: f0.principal, color: '#B3A79B' });
+    segs.push({ name: '权益净现金流', v: Math.max(cfsE[0], 0), color: '#C08A6E' });
+  } else {
+    segs.push({ name: '净现金流', v: Math.max(cfF0, 0), color: '#C08A6E' });
   }
-  segs.push({ name: fin ? '权益净现金流' : '净现金流', v: Math.max(cf0, 0), color: '#C08A6E' });
   const total = segs.reduce((s, x) => s + Math.max(x.v, 0), 0) || 1;
   bar.innerHTML = segs.map(s =>
     `<div class="flow-seg" style="width:${(Math.max(s.v, 0) / total * 100).toFixed(2)}%;background:${s.color};">${s.v / total > 0.13 ? fmtWan0(s.v) : ''}</div>`
@@ -659,7 +751,11 @@ function calc() {
   legend.innerHTML = `<span style="color:var(--text-secondary);">首年收入 ${fmtWan0(f0.rev)} 分解为：</span>` +
     segs.map(s => `<span><span class="dot" style="background:${s.color};"></span>${s.name} ${fmtWan0(s.v)}</span>`).join('');
 
-  // 敏感性矩阵
+  // ── 敏感性矩阵
+  const useLev = fin && matrixMetric === 'lev';
+  const baseIRR = useLev ? rE : rF;
+  const irrOfP = bb => useLev ? irrOf(bb.equity, bb.flows.map(f => f.cfEq))
+                            : irrOf(bb.capex, bb.flows.map(f => f.cfFull));
   const tariffs = [state.tariff - 0.05, state.tariff, state.tariff + 0.05].map(v => +v.toFixed(2));
   const costs = [state.cost - 0.2, state.cost, state.cost + 0.2].map(v => +v.toFixed(1));
   let html = '<tr><th>电价 \\ 造价</th>' + costs.map(c => `<th>${c.toFixed(1)} 元/W</th>`).join('') + '</tr>';
@@ -667,11 +763,11 @@ function calc() {
     html += `<tr><td class="dim">${tf.toFixed(2)} 元/kWh</td>`;
     costs.forEach((cst, j) => {
       const bb = build(Object.assign({}, state, { tariff: tf, cost: cst }));
-      const rr = metricOf(bb, fin).irr;
+      const rr = irrOfP(bb);
       const isCenter = i === 1 && j === 1;
       let cell = rr === null ? '--' : (rr * 100).toFixed(1) + '%';
-      if (rr !== null && r !== null && !isCenter) {
-        const d = (rr - r) * 100;
+      if (rr !== null && baseIRR !== null && !isCenter) {
+        const d = (rr - baseIRR) * 100;
         cell += `<span class="delta">${d >= 0 ? '+' : ''}${d.toFixed(1)}pp</span>`;
       }
       html += `<td class="${isCenter ? 'center-cell' : ''}">${cell}</td>`;
@@ -680,7 +776,7 @@ function calc() {
   });
   document.getElementById('matrix-table').innerHTML = html;
   document.getElementById('matrix-hint').textContent =
-    `行：自发自用电价（当前值 ±0.05 元/kWh）　列：建设造价（当前值 ±0.2 元/W）　口径：${fin ? '资本金 IRR' : '全投资 IRR'}　中间格为当前参数组合。`;
+    `行：自发自用电价（当前值 ±0.05 元/kWh）　列：建设造价（当前值 ±0.2 元/W）　口径：${useLev ? '资本金回报率（含融资）' : '全投资 IRR'}`;
 }
 
 calc();
