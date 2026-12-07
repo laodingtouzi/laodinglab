@@ -344,7 +344,7 @@ table.matrix td .delta { font-size: 12px; color: var(--text-muted); font-family:
 <section class="page-hero">
   <div class="page-hero-eyebrow">Investment Model</div>
   <h1>工商业电站投资收益率简易模型</h1>
-  <p class="page-hero-desc">工商业分布式光伏速算工具：规模、小时数、造价、电价、运维、年限六项参数随时可调，发电衰减率与三免三减半税率内置；支持全量自用 / 自用上网拆分与融资开关，输出全投资与杠杆两套收益率指标。</p>
+  <p class="page-hero-desc">工商业分布式光伏速算工具：规模、小时数、造价、电价、电价年降幅、运维、年限等参数随时可调，发电衰减率与三免三减半税率内置；支持全量自用 / 自用上网拆分与融资开关，输出全投资与杠杆两套收益率指标。</p>
 </section>
 
 <main class="main">
@@ -477,6 +477,7 @@ table.matrix td .delta { font-size: 12px; color: var(--text-muted); font-family:
     <div class="notes-title">模型口径说明</div>
     <ul>
       <li><b>发电量衰减</b>：固定 <b>0.4%/年</b>，首年满发、次年起逐年递减（第 25 年约为首年的 90.8%），运维费不随发电量变化。</li>
+      <li><b>电价年降幅</b>：自用/上网<b>综合电价自次年起按设定比例逐年下降</b>（默认 2%/年，即第 y 年综合价＝首年 ×（1−降幅）^(y−1)），与发电衰减叠加后共同决定逐年收入；设为 0 即电价恒定。</li>
       <li><b>所得税</b>：固定按<b>三免三减半</b>——运营第 1–3 年全免、第 4–6 年减半（12.5%）、其余年份 25%。</li>
       <li><b>消纳方式</b>：全量自用时全部电量按自发自用电价结算；关闭开关后按「自用比例 × 自用电价 ＋ 余电比例 × 上网电价」加权，综合电价在收入卡片下方显示。</li>
       <li><b>两部分结果</b>：A 全投资收益率不含融资，衡量项目本身回报；B 杠杆收益率仅在打开「含融资」时显示，衡量自有资金回报，融资比例与利率在开关旁同一行调节。</li>
@@ -484,7 +485,7 @@ table.matrix td .delta { font-size: 12px; color: var(--text-muted); font-family:
       <li><b>四个杠杆指标</b>：<b>资本金回报率</b>＝自有资金 IRR；<b>资本金回收期</b>＝累计权益净现金流覆盖自有资金的年份；<b>本息后净现金流</b>＝收入 − 运维 − 利息 − 所得税 − 还本；<b>资本金分配率</b>＝本息后净现金流 ÷ 自有资金，另附全周期均值。</li>
       <li><b>税基</b>＝电费收入 − 运维成本（融资口径再减利息）；净现金流＝税基 ×（1−当年税率），<b>不考虑折旧抵税、增值税与融资手续费</b>。全投资口径的<b>每年分配率</b>＝首年净现金流 ÷ 总投资。</li>
       <li><b>IRR</b>：期初一次性投入，按逐年（含衰减）现金流数值求解 NPV=0，期末无残值；<b>静态回收期</b>按累计现金流线性插值。</li>
-      <li>未建模项：屋顶租金、保险、逆变器更换、业主停产风险、限电与电价退坡、流动资金与建设期；实际决策请以尽调现金流表为准。</li>
+      <li>未建模项：屋顶租金、保险、逆变器更换、业主停产风险、限电、流动资金与建设期；实际决策请以尽调现金流表为准。</li>
     </ul>
   </div>
 
@@ -507,6 +508,7 @@ const PARAMS = [
   { key: 'hours',    label: '年发电小时数', unit: 'h',       def: 1000, step: 10,   min: 100, max: 3000, dec: 0 },
   { key: 'cost',     label: '建设造价',     unit: '元/W',    def: 2.5,  step: 0.1,  min: 0.5, max: 10,   dec: 2, highlight: true },
   { key: 'tariff',   label: '自发自用电价', unit: '元/kWh',  def: 0.50, step: 0.01, min: 0.05, max: 2,  dec: 2, highlight: true },
+  { key: 'tariffDrop', label: '电价年降幅', unit: '%/年',    def: 2,    step: 1,    min: 0,   max: 10,  dec: 0 },
   { key: 'om',       label: '运维费',       unit: '元/W·年', def: 0.04, step: 0.01, min: 0,   max: 1,   dec: 2 },
   { key: 'years',    label: '运营年限',     unit: '年',      def: 25,   step: 1,    min: 1,   max: 40,  dec: 0 },
 ];
@@ -516,7 +518,7 @@ const SPLIT_PARAMS = [
 ];
 const FIN_PARAMS = [
   { key: 'finRatio', label: '融资比例', unit: '%', def: 80, step: 5,   min: 0,  max: 90, dec: 0 },
-  { key: 'finRate',  label: '融资利率', unit: '%', def: 4,  step: 0.1, min: 0,  max: 20, dec: 1 },
+  { key: 'finRate',  label: '融资利率', unit: '%', def: 6,  step: 0.1, min: 0,  max: 20, dec: 1 },
 ];
 const LOAN_TERM = 15;   // 贷款期限固定 15 年等额本息
 const state = {};
@@ -630,7 +632,8 @@ function build(p) {
   const flows = [];
   for (let y = 1; y <= p.years; y++) {
     const genY = gen0 * Math.pow(1 - p.decay / 100, y - 1);
-    const rev = genY * priceMix;
+    const priceY = priceMix * Math.pow(1 - (p.tariffDrop || 0) / 100, y - 1);   // 电价逐年下降因子
+    const rev = genY * priceY;
     // 全投资口径：所得税不扣利息（项目财务评价通行做法）
     const ebtFull = rev - om;
     const taxFull = ebtFull > 0 ? ebtFull * taxRateOf(y) : 0;
@@ -694,7 +697,7 @@ function calc() {
   const pbF = paybackOf(b.capex, cfsF);
   const cfF0 = cfsF[0], cfFavg = mean(cfsF);
   document.getElementById('kpi-firr').textContent = rF === null ? '无法回收' : (rF * 100).toFixed(2) + '%';
-  document.getElementById('kpi-firr-sub').textContent = `含衰减 ${state.decay}%/年 · 期末无残值`;
+  document.getElementById('kpi-firr-sub').textContent = `含衰减${state.decay}%/年 · 电价年降${state.tariffDrop}% · 无残值`;
   document.getElementById('kpi-fpayback').textContent = pbF === null ? '＞ ' + state.years + ' 年' : pbF.toFixed(1) + ' 年';
   document.getElementById('kpi-falloc').textContent = b.capex > 0 ? (cfF0 / b.capex * 100).toFixed(1) + '%' : '--';
   document.getElementById('kpi-falloc-sub').textContent = `首年 · 均值 ${b.capex > 0 ? (cfFavg / b.capex * 100).toFixed(1) + '%' : '--'}`;
@@ -726,7 +729,7 @@ function calc() {
   document.getElementById('mid-gen').textContent = (f0.genY / 1e4).toFixed(0) + ' 万 kWh';
   document.getElementById('mid-gen-sub').textContent = `末年 ${(fs[fs.length - 1].genY / b.gen0 * 100).toFixed(1)}%`;
   document.getElementById('mid-rev').textContent = fmtWan0(f0.rev);
-  document.getElementById('mid-rev-sub').textContent = `综合价 ${b.priceMix.toFixed(3)} 元/kWh`;
+  document.getElementById('mid-rev-sub').textContent = `首年综合价 ${b.priceMix.toFixed(3)} 元/kWh · 年降 ${state.tariffDrop}%`;
   document.getElementById('mid-om').textContent = fmtWan0(f0.om);
   document.getElementById('mid-tax').textContent = fmtWan0(f0.tax);
   document.getElementById('mid-tax-sub').textContent = fin ? '三免三减半 · 息后' : '三免三减半 · 息前';
