@@ -105,9 +105,17 @@ body {
 }
 
 /* 输入区 */
-.inputs-grid {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+.input-row { display: grid; gap: 12px; margin-bottom: 12px; }
+.input-row.row-main { grid-template-columns: repeat(4, 1fr); }
+.input-row.row-tariff { grid-template-columns: 4fr 3fr; }
+.input-card.combined { display: flex; align-items: flex-start; }
+.combo-group { flex: 1; min-width: 0; }
+.combo-group + .combo-group {
+  border-left: 1px dashed var(--border); padding-left: 14px; margin-left: 14px;
 }
+.combo-group .stepper button { width: 34px; }
+.combo-group .stepper input { font-size: 16px; }
+.combo-group .stepper button:hover { background: var(--accent-light); }
 .input-card {
   background: var(--bg-surface); border: 1px solid var(--border); border-radius: 10px;
   padding: 12px 14px 14px; box-shadow: var(--shadow); transition: box-shadow .2s;
@@ -137,8 +145,6 @@ body {
 .stepper input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .step-hint { font-size: 12px; color: var(--text-muted); margin-top: 5px; text-align: center; }
 .input-card.highlight { border-color: var(--accent); background: #f4efe9; }
-.input-label.sub { margin-top: 12px; }
-.input-label.sub .input-unit { color: var(--text-muted); }
 
 /* 消纳方式控制条 */
 .consumption-bar {
@@ -309,7 +315,7 @@ table.matrix td .delta { font-size: 12px; color: var(--text-muted); font-family:
 
 /* 移动端 */
 @media (max-width: 860px) {
-  .inputs-grid { grid-template-columns: repeat(2, 1fr); }
+  .input-row.row-main { grid-template-columns: repeat(2, 1fr); }
   .kpi-grid { grid-template-columns: repeat(2, 1fr); }
     .mid-grid { grid-template-columns: repeat(3, 1fr); }
   .page-hero h1 { font-size: 30px; }
@@ -321,7 +327,12 @@ table.matrix td .delta { font-size: 12px; color: var(--text-muted); font-family:
   .kpi-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
   .kpi-value { font-size: 24px; }
   .mid-grid { grid-template-columns: 1fr 1fr; }
-  .inputs-grid { grid-template-columns: 1fr; }
+  .input-row.row-main, .input-row.row-tariff { grid-template-columns: 1fr; }
+  .input-card.combined { flex-direction: column; }
+  .combo-group + .combo-group {
+    border-left: none; padding-left: 0; margin-left: 0;
+    border-top: 1px dashed var(--border); padding-top: 12px; margin-top: 12px;
+  }
   .stepper button { width: 46px; }
   .section-title { font-size: 21px; }
   .split-inputs, .split-inputs .input-card { min-width: 100%; }
@@ -353,7 +364,8 @@ table.matrix td .delta { font-size: 12px; color: var(--text-muted); font-family:
 
   <!-- 输入参数 -->
   <h2 class="section-title">输入参数 <span class="en">Inputs</span></h2>
-  <div class="inputs-grid" id="inputs-grid"></div>
+  <div class="input-row row-main" id="row-main"></div>
+  <div class="input-row row-tariff" id="row-tariff"></div>
 
   <!-- 消纳方式 -->
   <div class="consumption-bar">
@@ -544,33 +556,38 @@ function makeCard(p, highlight) {
     </div>`;
   return card;
 }
-const grid = document.getElementById('inputs-grid');
-// 电价 + 电价年降幅合并为同一格
+const rowMain = document.getElementById('row-main');
+const rowTariff = document.getElementById('row-tariff');
+// 电价 + 电价年降幅：横排融合卡（缩短输入框宽度容纳）
 function makeCombinedCard(p1, p2) {
   const card = document.createElement('div');
-  card.className = 'input-card' + (p1.highlight ? ' highlight' : '');
+  card.className = 'input-card combined' + (p1.highlight ? ' highlight' : '');
   card.innerHTML = `
-    <div class="input-label">${p1.label} <span class="input-unit">(${p1.unit})</span></div>
-    <div class="stepper">
-      <button type="button" data-k="${p1.key}" data-d="-1" aria-label="减少">−</button>
-      <input type="number" id="in-${p1.key}" value="${p1.def.toFixed(p1.dec)}" step="${p1.step}" min="${p1.min}" max="${p1.max}">
-      <button type="button" data-k="${p1.key}" data-d="1" aria-label="增加">＋</button>
+    <div class="combo-group">
+      <div class="input-label">${p1.label} <span class="input-unit">(${p1.unit})</span></div>
+      <div class="stepper">
+        <button type="button" data-k="${p1.key}" data-d="-1" aria-label="减少">−</button>
+        <input type="number" id="in-${p1.key}" value="${p1.def.toFixed(p1.dec)}" step="${p1.step}" min="${p1.min}" max="${p1.max}">
+        <button type="button" data-k="${p1.key}" data-d="1" aria-label="增加">＋</button>
+      </div>
     </div>
-    <div class="input-label sub">${p2.label} <span class="input-unit">(${p2.unit})</span></div>
-    <div class="stepper">
-      <button type="button" data-k="${p2.key}" data-d="-1" aria-label="减少">−</button>
-      <input type="number" id="in-${p2.key}" value="${p2.def.toFixed(p2.dec)}" step="${p2.step}" min="${p2.min}" max="${p2.max}">
-      <button type="button" data-k="${p2.key}" data-d="1" aria-label="增加">＋</button>
+    <div class="combo-group">
+      <div class="input-label">${p2.label} <span class="input-unit">(${p2.unit})</span></div>
+      <div class="stepper">
+        <button type="button" data-k="${p2.key}" data-d="-1" aria-label="减少">−</button>
+        <input type="number" id="in-${p2.key}" value="${p2.def.toFixed(p2.dec)}" step="${p2.step}" min="${p2.min}" max="${p2.max}">
+        <button type="button" data-k="${p2.key}" data-d="1" aria-label="增加">＋</button>
+      </div>
     </div>`;
   return card;
 }
-PARAMS.filter(p => p.key !== 'tariffDrop').forEach(p => {
-  if (p.key === 'tariff') {
-    grid.appendChild(makeCombinedCard(p, PARAMS.find(x => x.key === 'tariffDrop')));
-  } else {
-    grid.appendChild(makeCard(p, p.highlight));
-  }
+const byKey = k => PARAMS.find(x => x.key === k);
+['capacity', 'hours', 'cost', 'years'].forEach(k => {
+  const p = byKey(k);
+  rowMain.appendChild(makeCard(p, p.highlight));
 });
+rowTariff.appendChild(makeCombinedCard(byKey('tariff'), byKey('tariffDrop')));
+rowTariff.appendChild(makeCard(byKey('om'), false));
 const splitBox = document.getElementById('split-inputs');
 SPLIT_PARAMS.forEach(p => splitBox.appendChild(makeCard(p, true)));
 const finBox = document.getElementById('lev-controls');
