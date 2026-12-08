@@ -360,6 +360,16 @@ details.fold .callout { border: none; background: transparent; padding: 10px 0 0
 .coop-grid dt { color:var(--text-muted); font-size:12.5px; text-align:right; padding-top:2px; white-space:nowrap; }
 .coop-grid dd { margin:0; font-size:15px; line-height:1.7; color:var(--text-secondary); }
 @media (max-width:768px){ .coop-grid { grid-template-columns:1fr; } .coop-grid dt { text-align:left; } }
+/* ── 03/04 合作明细表（v2.1：卡片改表格） ── */
+.coop-tbl-wrap { margin-bottom: 14px; }
+table.coop-tbl { min-width: 900px; font-size: 15px; }
+.coop-tbl th { font-size: 13.5px; text-align: center; white-space: nowrap; }
+.coop-tbl td { font-size: 15px; line-height: 1.65; padding: 9px 12px; }
+.coop-tbl td:first-child { font-weight: 600; color: var(--text); white-space: nowrap; }
+.coop-tbl td.nw { white-space: nowrap; }
+.coop-tbl .badge { margin-right: 3px; }
+.coop-tbl .grp-row td { background: rgba(42,52,69,0.05); font-family: var(--mono); font-size: 12.5px; letter-spacing: .04em; color: var(--accent-3); font-weight: 600; padding: 8px 12px; }
+.coop-tbl .grp-row.lv1 td { background: rgba(42,52,69,0.09); color: var(--text); font-family: var(--sans); font-size: 14px; }
 </style>
 </head>
 <body>
@@ -392,7 +402,7 @@ details.fold .callout { border: none; background: transparent; padding: 10px 0 0
     <p class="page-hero-desc">按月追踪户用分布式平台公司与金融租赁 / 商业租赁公司的合作格局——全行业规模测算、双维度交互明细、合作模式与商务条款、ABS / 机构间 REITs 与资本运作动态。</p>
     <div class="hero-meta">
       <span>第 2 期 · v2.0 全面改版</span>
-      <span>临时刷新 2026-12-07 14:25（第 2 期框架内，不递增期数）</span>
+      <span>临时刷新 2026-12-08 12:20（第 2 期框架内，不递增期数；03/04 卡片改表格）</span>
       <span>公告覆盖至 12-05 · 渠道信息至 12-07</span>
       <span>8 家平台 × 24 家金租 + 5 家商租</span>
       <span>每月 15 日更新 · 下次 01-15</span>
@@ -495,7 +505,7 @@ details.fold .callout { border: none; background: transparent; padding: 10px 0 0
   <!-- 03 平台维度交互明细 -->
   <div class="doc-section" id="sec-platforms">
     <div class="doc-title"><span class="idx">03</span>平台公司 × 租赁公司合作明细 · By Platform</div>
-    <div class="doc-sub">选项式浏览：点选平台查看其全部租赁合作方（金租 + 商租），显示合作规模、合作模式、主要商务条款与会计出表风险。<b>天合富家按数据纪律仅记录合作总规模（MW / 金额），商务条款与价格不予记录</b>；「渠道信息」类数据为老丁提供（2026-12-05 时点），已标来源徽标。</div>
+    <div class="doc-sub">表格式浏览：点选平台查看其全部租赁合作方（金租 + 商租），每行一个合作方，列为合作规模、合作模式、主要商务条款、会计出表风险与来源。<b>天合富家按数据纪律仅记录合作总规模（MW / 金额），商务条款与价格不予记录</b>；「渠道信息」类数据为老丁提供（2026-12-05 时点），已标来源徽标。</div>
     <div class="pills" id="platPills"></div>
     <div id="platCards"></div>
   </div>
@@ -503,7 +513,7 @@ details.fold .callout { border: none; background: transparent; padding: 10px 0 0
   <!-- 04 租赁公司维度交互明细 -->
   <div class="doc-section" id="sec-lessors">
     <div class="doc-title"><span class="idx">04</span>租赁公司 × 平台公司合作明细 · By Lessor</div>
-    <div class="doc-sub">选项式浏览：点选租赁公司查看其全部平台合作方，字段与 03 节一致。金租 / 商租分列，全部点击「全部」。</div>
+    <div class="doc-sub">表格式浏览：点选租赁公司查看其全部平台合作方，每行一个合作方，字段与 03 节一致。金租 / 商租 / 产品结构分组，「全部」展开全表。</div>
     <div class="pills" id="lessorPills"></div>
     <div id="lessorCards"></div>
   </div>
@@ -911,20 +921,23 @@ var SRC_BADGE = { '公告':'b-official', '通稿':'b-confirmed', '渠道':'b-wee
 var T_BADGE = { '金租':'b-confirmed', '商租':'b-estimate', '产品结构':'b-official', '银行渠道':'b-unknown' };
 
 function badge(txt, cls){ return '<span class="badge ' + cls + '">' + txt + '</span>'; }
-function coopCard(d, mode){
-  var title = mode === 'plat' ? d.l : d.p;
-  var sub = mode === 'plat' ? T_BADGE[d.t] || 'b-unknown' : T_BADGE[d.t] || 'b-unknown';
-  var srcs = d.srcs.map(function(s){ return badge(s + ' 来源', SRC_BADGE[s] || 'b-unknown'); }).join(' ');
-  return '<div class="coop-card" data-p="' + d.p + '" data-l="' + d.l + '">' +
-    '<div class="coop-head">' + '<span class="coop-name">' + title + '</span>' + badge(d.t, sub) + srcs + '</div>' +
-    '<dl class="coop-grid">' +
-    '<dt>合作规模</dt><dd>' + d.sc + '</dd>' +
-    '<dt>合作模式</dt><dd>' + d.md + '</dd>' +
-    '<dt>商务条款</dt><dd>' + d.tm + '</dd>' +
-    '<dt>出表风险</dt><dd>' + d.ob + '</dd>' +
-    '</dl></div>';
+var COOP_COLS = '<colgroup><col style="width:14%"><col style="width:24%"><col style="width:16%"><col style="width:22%"><col style="width:15%"><col style="width:9%"></colgroup>';
+var COOP_HEAD = '<thead><tr><th>合作方</th><th>合作规模</th><th>合作模式</th><th>商务条款</th><th>出表风险</th><th>来源</th></tr></thead>';
+function coopRow(d, mode){
+  var name = mode === 'plat' ? d.l : d.p;
+  var srcs = d.srcs.map(function(s){ return badge(s, SRC_BADGE[s] || 'b-unknown'); }).join('');
+  return '<tr>' +
+    '<td>' + name + ' ' + badge(d.t, T_BADGE[d.t] || 'b-unknown') + '</td>' +
+    '<td>' + d.sc + '</td>' +
+    '<td>' + d.md + '</td>' +
+    '<td>' + d.tm + '</td>' +
+    '<td>' + d.ob + '</td>' +
+    '<td class="nw">' + srcs + '</td>' +
+    '</tr>';
 }
-function groupHeader(txt){ return '<div class="group-head">' + txt + '</div>'; }
+function coopTable(body){
+  return '<div class="table-wrap coop-tbl-wrap"><table class="coop-tbl">' + COOP_COLS + COOP_HEAD + '<tbody>' + body + '</tbody></table></div>';
+}
 
 function renderPlatform(sel){
   var box = document.getElementById('platCards');
@@ -932,10 +945,11 @@ function renderPlatform(sel){
   var list = sel === '全部' ? PLATFORMS : [sel];
   list.forEach(function(p){
     var cards = COOP.filter(function(d){ return d.p === p; });
-    html += groupHeader(p + '（' + cards.length + ' 家合作方）');
-    cards.forEach(function(d){ html += coopCard(d, 'plat'); });
+    if (!cards.length) return;
+    html += '<tr class="grp-row"><td colspan="6">' + p + '（' + cards.length + ' 家合作方）</td></tr>';
+    cards.forEach(function(d){ html += coopRow(d, 'plat'); });
   });
-  box.innerHTML = html;
+  box.innerHTML = coopTable(html);
 }
 function renderLessor(sel){
   var box = document.getElementById('lessorCards');
@@ -945,14 +959,14 @@ function renderLessor(sel){
     var lessors = Array.from(new Set(COOP.filter(function(d){ return d.t === g[1] || (g[1]==='其他' && d.t!=='金租' && d.t!=='商租'); }).map(function(d){ return d.l; })));
     var shown = lessors.filter(function(l){ return sel === '全部' || l === sel; });
     if (!shown.length) return;
-    html += groupHeader(g[0]);
+    html += '<tr class="grp-row lv1"><td colspan="6">' + g[0] + '</td></tr>';
     shown.forEach(function(l){
       var cards = COOP.filter(function(d){ return d.l === l; });
-      html += groupHeader('<span style="font-weight:600">' + l + '</span>（' + cards.length + ' 家平台）').replace('group-head','group-head sub');
-      cards.forEach(function(d){ html += coopCard(d, 'lessor'); });
+      html += '<tr class="grp-row"><td colspan="6">' + l + '（' + cards.length + ' 家平台）</td></tr>';
+      cards.forEach(function(d){ html += coopRow(d, 'lessor'); });
     });
   });
-  box.innerHTML = html;
+  box.innerHTML = coopTable(html);
 }
 function buildPills(containerId, values, renderFn, initial){
   var box = document.getElementById(containerId);
