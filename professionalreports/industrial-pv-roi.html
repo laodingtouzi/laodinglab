@@ -110,7 +110,7 @@ body {
 .input-row.row-tariff { grid-template-columns: repeat(4, 1fr); }
 .input-card.combined { grid-column: span 2; }
 .row-tariff .input-card:not(.combined) { grid-column: span 2; }
-.input-card.combined { display: flex; align-items: flex-start; }
+.input-card.combined { display: flex; flex-wrap: wrap; align-items: flex-start; }
 .combo-group { flex: 1; min-width: 0; }
 .combo-group + .combo-group {
   border-left: 1px dashed var(--border); padding-left: 14px; margin-left: 14px;
@@ -146,6 +146,7 @@ body {
 .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
 .stepper input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 .step-hint { font-size: 12px; color: var(--text-muted); margin-top: 5px; text-align: center; }
+.drop-hint { flex: 1 1 100%; font-size: 12px; font-weight: 400; color: var(--text-muted); margin-top: 6px; white-space: nowrap; }
 .input-card.highlight { border-color: var(--accent); background: #f4efe9; }
 
 /* 消纳方式控制条 */
@@ -331,7 +332,8 @@ table.matrix td .delta { font-size: 12px; color: var(--text-muted); font-family:
   .mid-grid { grid-template-columns: 1fr 1fr; }
   .input-row.row-main, .input-row.row-tariff { grid-template-columns: 1fr; }
   .input-card.combined, .row-tariff .input-card:not(.combined) { grid-column: auto; }
-  .input-card.combined { flex-direction: column; }
+  .input-card.combined { flex-direction: column; flex-wrap: nowrap; }
+  .drop-hint { flex: 0 0 auto; }
   .combo-group + .combo-group {
     border-left: none; padding-left: 0; margin-left: 0;
     border-top: 1px dashed var(--border); padding-top: 12px; margin-top: 12px;
@@ -525,7 +527,7 @@ const PARAMS = [
   { key: 'hours',    label: '年发电小时数', unit: 'h',       def: 1000, step: 10,   min: 100, max: 3000, dec: 0 },
   { key: 'cost',     label: '建设造价',     unit: '元/W',    def: 2.5,  step: 0.1,  min: 0.5, max: 10,   dec: 2, highlight: true },
   { key: 'tariff',   label: '自发自用电价', unit: '元/kWh',  def: 0.50, step: 0.01, min: 0.05, max: 2,  dec: 2, highlight: true },
-  { key: 'tariffDrop', label: '电价年降幅', unit: '%/年',    def: 2,    step: 1,    min: 0,   max: 10,  dec: 0 },
+  { key: 'tariffDrop', label: '电价年降幅', unit: '%/年',    def: 1,    step: 1,    min: 0,   max: 10,  dec: 0 },
   { key: 'om',       label: '运维费',       unit: '元/W·年', def: 0.04, step: 0.01, min: 0,   max: 1,   dec: 2 },
   { key: 'years',    label: '运营年限',     unit: '年',      def: 25,   step: 1,    min: 1,   max: 40,  dec: 0 },
 ];
@@ -581,7 +583,8 @@ function makeCombinedCard(p1, p2) {
         <input type="number" id="in-${p2.key}" value="${p2.def.toFixed(p2.dec)}" step="${p2.step}" min="${p2.min}" max="${p2.max}">
         <button type="button" data-k="${p2.key}" data-d="1" aria-label="增加">＋</button>
       </div>
-    </div>`;
+    </div>
+    <div class="drop-hint" id="drop-hint"></div>`;
   return card;
 }
 const byKey = k => PARAMS.find(x => x.key === k);
@@ -743,6 +746,13 @@ function calc() {
   const rF = irrOf(b.capex, cfsF);
   const pbF = paybackOf(b.capex, cfsF);
   const cfF0 = cfsF[0], cfFavg = mean(cfsF);
+  // 电价年降幅说明：末年电价与累计降幅（跟随电价 / 降幅 / 年限联动）
+  const endFactor = Math.pow(1 - state.tariffDrop / 100, state.years - 1);
+  const endPrice = b.priceMix * endFactor;
+  const endDrop = (1 - endFactor) * 100;
+  document.getElementById('drop-hint').textContent =
+    `${state.years}年后电价 ${endPrice.toFixed(3)} 元/kWh，下降 ${endDrop.toFixed(1)}%`;
+
   document.getElementById('kpi-firr').textContent = rF === null ? '无法回收' : (rF * 100).toFixed(2) + '%';
   document.getElementById('kpi-firr-sub').textContent = `含衰减${state.decay}%/年 · 电价年降${state.tariffDrop}% · 无残值`;
   document.getElementById('kpi-fpayback').textContent = pbF === null ? '＞ ' + state.years + ' 年' : pbF.toFixed(1) + ' 年';
