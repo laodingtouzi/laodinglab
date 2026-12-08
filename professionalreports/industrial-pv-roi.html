@@ -109,7 +109,7 @@ body {
 .input-row.row-main { grid-template-columns: repeat(4, 1fr); }
 .input-row.row-tariff { grid-template-columns: repeat(4, 1fr); }
 .input-card.combined { grid-column: span 2; }
-.row-tariff .input-card:not(.combined) { grid-column: span 2; }
+.row-tariff .input-card:not(.combined) { grid-column: span 1; } /* 运维费对齐第3列「建设造价」，第4列留空备说明 */
 .input-card.combined { display: flex; flex-wrap: wrap; align-items: flex-start; }
 .combo-group { flex: 1; min-width: 0; }
 .combo-group + .combo-group {
@@ -319,6 +319,7 @@ table.matrix td .delta { font-size: 12px; color: var(--text-muted); font-family:
 /* 移动端 */
 @media (max-width: 860px) {
   .input-row.row-main { grid-template-columns: repeat(2, 1fr); }
+  .row-tariff .input-card:not(.combined) { grid-column: span 2; } /* iPad 运维费维持半宽，避免 1/4 窄卡偏右 */
   .kpi-grid { grid-template-columns: repeat(2, 1fr); }
     .mid-grid { grid-template-columns: repeat(3, 1fr); }
   .page-hero h1 { font-size: 30px; }
@@ -527,7 +528,7 @@ const PARAMS = [
   { key: 'hours',    label: '年发电小时数', unit: 'h',       def: 1000, step: 10,   min: 100, max: 3000, dec: 0 },
   { key: 'cost',     label: '建设造价',     unit: '元/W',    def: 2.5,  step: 0.1,  min: 0.5, max: 10,   dec: 2, highlight: true },
   { key: 'tariff',   label: '自发自用电价', unit: '元/kWh',  def: 0.50, step: 0.01, min: 0.05, max: 2,  dec: 2, highlight: true },
-  { key: 'tariffDrop', label: '电价年降幅', unit: '%/年',    def: 1,    step: 1,    min: 0,   max: 10,  dec: 0 },
+  { key: 'tariffDrop', label: '电价年降幅', unit: '%/年',    def: 1,    step: 0.1,  min: 0,   max: 10,  dec: 1 },
   { key: 'om',       label: '运维费',       unit: '元/W·年', def: 0.04, step: 0.01, min: 0,   max: 1,   dec: 2 },
   { key: 'years',    label: '运营年限',     unit: '年',      def: 25,   step: 1,    min: 1,   max: 40,  dec: 0 },
 ];
@@ -754,7 +755,7 @@ function calc() {
     `${state.years}年后电价 ${endPrice.toFixed(3)} 元/kWh，下降 ${endDrop.toFixed(1)}%`;
 
   document.getElementById('kpi-firr').textContent = rF === null ? '无法回收' : (rF * 100).toFixed(2) + '%';
-  document.getElementById('kpi-firr-sub').textContent = `含衰减${state.decay}%/年 · 电价年降${state.tariffDrop}% · 无残值`;
+  document.getElementById('kpi-firr-sub').textContent = `含衰减${state.decay}%/年 · 电价年降${state.tariffDrop.toFixed(1)}% · 无残值`;
   document.getElementById('kpi-fpayback').textContent = pbF === null ? '＞ ' + state.years + ' 年' : pbF.toFixed(1) + ' 年';
   document.getElementById('kpi-falloc').textContent = b.capex > 0 ? (cfF0 / b.capex * 100).toFixed(1) + '%' : '--';
   document.getElementById('kpi-falloc-sub').textContent = `首年 · 均值 ${b.capex > 0 ? (cfFavg / b.capex * 100).toFixed(1) + '%' : '--'}`;
@@ -786,7 +787,7 @@ function calc() {
   document.getElementById('mid-gen').textContent = (f0.genY / 1e4).toFixed(0) + ' 万 kWh';
   document.getElementById('mid-gen-sub').textContent = `末年 ${(fs[fs.length - 1].genY / b.gen0 * 100).toFixed(1)}%`;
   document.getElementById('mid-rev').textContent = fmtWan0(f0.rev);
-  document.getElementById('mid-rev-sub').textContent = `首年综合价 ${b.priceMix.toFixed(3)} 元/kWh · 年降 ${state.tariffDrop}%`;
+  document.getElementById('mid-rev-sub').textContent = `首年综合价 ${b.priceMix.toFixed(3)} 元/kWh · 年降 ${state.tariffDrop.toFixed(1)}%`;
   document.getElementById('mid-om').textContent = fmtWan0(f0.om);
   document.getElementById('mid-tax').textContent = fmtWan0(f0.tax);
   document.getElementById('mid-tax-sub').textContent = fin ? '三免三减半 · 息后' : '三免三减半 · 息前';
