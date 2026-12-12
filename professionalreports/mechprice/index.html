@@ -30,6 +30,16 @@ h1{font-size:38px;line-height:1.25;font-weight:700;letter-spacing:-.01em}
 .metaline{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:13px;color:var(--tx3);
  border-top:1px solid var(--line2);padding-top:14px}
 .metaline b{color:var(--tx2);font-weight:600}
+.fresh{display:inline-flex;align-items:center;gap:9px;padding:8px 15px;border-radius:9px;
+ font-size:14.5px;font-weight:600;margin-top:14px;border:1px solid transparent;line-height:1.4}
+.fresh .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.fresh .fsub{font-weight:400;opacity:.92}
+.fresh.ok{background:var(--up-l);border-color:var(--up-b);color:var(--up)}
+.fresh.ok .dot{background:var(--up)}
+.fresh.warn{background:var(--down-l);border-color:var(--down-b);color:var(--down)}
+.fresh.warn .dot{background:var(--down)}
+.fresh.bad{background:var(--downbig-l);border-color:var(--downbig-b);color:var(--downbig)}
+.fresh.bad .dot{background:var(--downbig)}
 h2{font-size:23px;font-weight:700;margin:30px 0 4px;display:flex;align-items:baseline;gap:10px}
 h2 .n{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;color:var(--blue);
  background:var(--blue-l);padding:2px 8px;border-radius:5px;font-weight:600}
@@ -130,6 +140,9 @@ table.gt thead tr.sub th{background:#f4f6f9;padding:5px 8px;position:sticky;top:
   <div class="eyebrow">Mechanism Electricity Price · 2027 Auction Monitor</div>
   <h1>2027年度机制电价投标公布情况统计</h1>
   <p class="sub">聚焦<b>正在组织的、面向 2027 年度执行</b>的新能源机制电价竞价——招标于 2026 年内举办（个别延至 2027 年初），按中标结果所属执行年度统一表达为 2027 年度；上一年度同理（2025 年内举办 = 2026 年度）。逐省公布出清进展与中标价，并与 2026 年度中标价对比。未出清省份收录于折叠区，2026 年度全量基准价收录于附录。</p>
+  <div class="fresh" id="freshBadge" data-asof="2026-12-12" role="status" aria-live="polite">
+    <span class="dot"></span><span class="ftxt">数据更新状态检查中…</span>
+  </div>
   <div class="metaline">
     <span>数据截止 <b>2026-12-12</b></span>
     <span>2027 年度已出清 <b>17 个价区 / 30 条品类</b></span>
@@ -201,6 +214,28 @@ function ovFilter(cls, btn){
 }
 /* 默认视图：只看已出清省份 */
 ovFilter('clear', document.querySelector('#ovSeg .segbtn:nth-child(2)'));
+
+/* 数据新鲜度角标：在浏览器端用报告内嵌的数据截止日与「打开当天」对比。
+   停摆时报告不更新、日期停滞 → 角标自动变红；恢复后日期刷新 → 自动转绿。
+   不依赖任何推送通道或 WB 调度器，故不受调度器挂起影响。 */
+(function(){
+  var badge = document.getElementById('freshBadge');
+  if(!badge) return;
+  var raw = badge.getAttribute('data-asof');
+  if(!raw) return;
+  var parts = raw.split('-');
+  if(parts.length !== 3) return;
+  var asof = new Date(+parts[0], +parts[1]-1, +parts[2]);
+  var now = new Date();
+  var days = Math.round((now - asof) / 86400000);
+  var cls, label, note;
+  if(days < 0){ cls='ok'; label='数据更新正常'; note='报告数据截止 '+raw; }
+  else if(days <= 2){ cls='ok'; label='数据更新正常'; note='数据截止 '+raw+'（'+days+' 天内）· 每日夜间自动监控中'; }
+  else if(days <= 6){ cls='warn'; label='数据滞后 '+days+' 天'; note='数据截止 '+raw+' · 自动更新可能延迟，请留意夜间任务'; }
+  else { cls='bad'; label='数据已 '+days+' 天未更新 · 自动监控可能停摆'; note='数据截止 '+raw+' · 请检查 WorkBuddy 调度器是否 resume'; }
+  badge.classList.add(cls);
+  badge.querySelector('.ftxt').innerHTML = label + ' <span class="fsub">· ' + note + '</span>';
+})();
 </script>
 <h2><span class="n">3</span>已出清明细 · 2027 vs 2026 对比</h2>
 <p class="lead">截至 2026-12-12 已公布出清结果的 17 个价区、30 条品类。涨跌 = 2027 年度中标价相对 2026 年度中标价；机制电量为按全年折算口径（亿千瓦时）。</p>
