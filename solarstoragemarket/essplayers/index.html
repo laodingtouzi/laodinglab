@@ -246,6 +246,12 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 15.5px; }
     <div class="chart-box"><canvas id="chart-install"></canvas></div>
   </div>
 
+  <div class="chart-card">
+    <div class="chart-title">中国新型储能年度新增装机（GW）与同比增速</div>
+    <div class="chart-desc">CNESA 累计口径逐年差分推算 · 柱顶为同比增幅；2025 年新增 66.5GW 与能源局口径（66GW）交叉一致 <span class="badge b-estimate">推算</span></div>
+    <div class="chart-box"><canvas id="chart-newadd"></canvas></div>
+  </div>
+
   <h3 class="sub-h">结构变化（2025 年底能源局口径 + 2026 年增量）</h3>
   <div class="table-wrap">
     <table class="tbl">
@@ -755,6 +761,47 @@ new Chart(document.getElementById('chart-install'), {
     }]
   },
   options: { ...baseOpt, plugins: { ...baseOpt.plugins, legend: { display: false } } }
+});
+
+// 1b. 中国年度新增装机 (CNESA累计逐年差分推算) + 同比增速标注
+const newAddGrowth = ['', '+30%', '+189%', '+104%', '+52%'];
+new Chart(document.getElementById('chart-newadd'), {
+  type: 'bar',
+  data: {
+    labels: ['2021', '2022', '2023', '2024', '2025'],
+    datasets: [{
+      label: '年度新增装机 (GW)',
+      data: [5.7, 7.4, 21.4, 43.7, 66.5],
+      backgroundColor: ['#a8a4a0','#9a8a80','#76819C','#5c6b80','#B69C91','#364765'],
+      borderRadius: 6
+    }]
+  },
+  options: {
+    ...baseOpt,
+    plugins: { ...baseOpt.plugins,
+      legend: { display: false },
+      tooltip: { callbacks: { label: (c) => `新增 ${c.parsed.y} GW${newAddGrowth[c.dataIndex] ? ' · 同比 ' + newAddGrowth[c.dataIndex] : ''}` } }
+    },
+    scales: { ...baseOpt.scales, y: { ...baseOpt.scales.y, max: 80 } }
+  },
+  plugins: [{
+    id: 'newAddGrowthLabels',
+    afterDatasetsDraw(chart) {
+      const { ctx } = chart;
+      const meta = chart.getDatasetMeta(0);
+      meta.data.forEach((bar, i) => {
+        const g = newAddGrowth[i];
+        if (!g || !bar) return;
+        ctx.save();
+        ctx.font = "12.5px 'Roboto Mono', monospace";
+        ctx.fillStyle = '#7a5e53';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText(g, bar.x, bar.y - 4);
+        ctx.restore();
+      });
+    }
+  }]
 });
 
 // 2. 2026 前三季度全球电芯出货 (SNE)
