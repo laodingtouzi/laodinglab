@@ -1,17 +1,17 @@
 {
-  "generated_at": "2026-12-21T08:30:05",
-  "unread_count": 44,
+  "generated_at": "2026-12-22T08:30:04",
+  "unread_count": 47,
   "meta": {
-    "checked_at": "2026-12-21T08:30:00",
-    "date": "2026-12-21",
+    "checked_at": "2026-12-22T08:30:00",
+    "date": "2026-12-22",
     "trading_day": true,
     "trading_day_reason": "trading_day",
     "cron_log_count": 1,
-    "run_completed": true,
-    "online_check": "online_updated(2026-12-21)",
+    "run_completed": false,
+    "online_check": "online_stale(newest=2026-12-21, expect=2026-12-22)",
     "guard_alert_count": 2,
     "weekly_latest": "weekly_20261219_101000.log",
-    "weekly_age_days": 2,
+    "weekly_age_days": 3,
     "pf5_size_local": 803978,
     "pf5_size_remote": 803978,
     "metrics": {
@@ -22,13 +22,53 @@
       "guard_checks": 13,
       "report_size_kb": 1141
     },
-    "drift_count": 2,
+    "drift_count": 0,
     "shougugou": "200 OK",
     "weekly_completed": true,
-    "code_stale_check": "/health 自报（pid 22446），进程已运行 811h12m01s",
+    "code_stale_check": "/health 自报（pid 22446），进程已运行 835h12m00s",
     "code_stale_files": 1
   },
   "alerts": [
+    {
+      "id": "RUN_INCOMPLETE_20261222_083000",
+      "level": "error",
+      "code": "RUN_INCOMPLETE",
+      "title": "今日跑分没有正常收尾",
+      "detail": "cron_20261222_070000.log 缺少「定时任务完成」标记，说明中途异常退出。文件大小 127071 字节。",
+      "action": "查看 /Users/johnding/WorkBuddy/tri_market_stock_model_wb/logs/cron_20261222_070000.log 尾部定位中断点",
+      "date": "2026-12-22",
+      "ts": "2026-12-22T08:30:00"
+    },
+    {
+      "id": "ONLINE_STALE_20261222_083000",
+      "level": "error",
+      "code": "ONLINE_STALE",
+      "title": "线上报告没有更新",
+      "detail": "https://laodinglab.com/stockmarketanalysis_wb/ 上仍是旧日期（online_stale(newest=2026-12-21, expect=2026-12-22)）。跑分可能完成但部署失败。",
+      "action": "检查 deploy_gh_v2.py 执行情况与 GitHub token",
+      "date": "2026-12-22",
+      "ts": "2026-12-22T08:30:00"
+    },
+    {
+      "id": "GUARD_ALERT_20261222_083000",
+      "level": "error",
+      "code": "GUARD_ALERT",
+      "title": "数据守门告警 2 条",
+      "detail": "1. 2026-12-22 07:01:31 [GUARD-ALERT] 守门4 告警: 扫描 DB 3152 只 / 4188916 行：非法价 78 行（零价 78 行/4 只，负价 0 行/0 只）；零价最多：AZN.N.US(60)、FERG.N.US(16)、HLN.N.US(1)、SN.N.US(1)；高低价不自洽（>0.1%，观察项）770 行；OHLC 含 NULL 字段 78 行（观测；2. 2026-12-22 07:01:38 [GUARD-ALERT] 守门5 告警: 扫描相邻交易日对：涉及 116 只标的；另有 ≥5× 断层 28 处 → 复权口径污染｜G2 成对反向 3 只：02477.HK(5次)、02617.HK(3次)、688615.SH(2次)；另 1 只已核实为**源限制**（根因不在写入端、重灌零收益，不重复告警）：600546.SH(4次)；样例 02477.H",
+      "action": "查看 logs/guard_alerts.log 全文",
+      "date": "2026-12-22",
+      "ts": "2026-12-22T08:30:00"
+    },
+    {
+      "id": "CODE_STALE_20261222_083000",
+      "level": "warn",
+      "code": "CODE_STALE",
+      "title": "服务代码已更新但未重启（1 个文件）",
+      "detail": "data_fetcher.py（12-17 00:21）。8787 是常驻进程：HTML 每次请求重读（改了即生效），但 Python 模块在启动时载入内存 → 不重启会继续跑旧逻辑，表现为「页面是新版、算数是老版」且无任何报错。启动时刻来源：/health 自报（pid 22446），进程已运行 835h12m00s。",
+      "action": "launchctl kickstart -k gui/501/com.johnding.shougugou-server",
+      "date": "2026-12-22",
+      "ts": "2026-12-22T08:30:00"
+    },
     {
       "id": "GUARD_ALERT_20261221_083000",
       "level": "error",
@@ -36,16 +76,6 @@
       "title": "数据守门告警 2 条",
       "detail": "1. 2026-12-21 07:01:08 [GUARD-ALERT] 守门4 告警: 扫描 DB 3152 只 / 4185786 行：非法价 78 行（零价 78 行/4 只，负价 0 行/0 只）；零价最多：AZN.N.US(60)、FERG.N.US(16)、HLN.N.US(1)、SN.N.US(1)；高低价不自洽（>0.1%，观察项）770 行；OHLC 含 NULL 字段 78 行（观测；2. 2026-12-21 07:01:15 [GUARD-ALERT] 守门5 告警: 扫描相邻交易日对：涉及 116 只标的；另有 ≥5× 断层 28 处 → 复权口径污染｜G2 成对反向 3 只：02477.HK(5次)、02617.HK(3次)、688615.SH(2次)；另 1 只已核实为**源限制**（根因不在写入端、重灌零收益，不重复告警）：600546.SH(4次)；样例 02477.H",
       "action": "查看 logs/guard_alerts.log 全文",
-      "date": "2026-12-21",
-      "ts": "2026-12-21T08:30:00"
-    },
-    {
-      "id": "METRIC_DRIFT_20261221_083000",
-      "level": "warn",
-      "code": "METRIC_DRIFT",
-      "title": "2 项指标偏离自身近期基线",
-      "detail": "holdings_total: 基线均值 259.0，本次 265，偏离 +6.0（+2%）；report_size_kb: 基线均值 1109.0，本次 1141，偏离 +32.0（+3%）。判据是对最近 7 次自身取值的偏离（>3σ 或 >40%），不等同于绝对阈值告警，请优先排查是否为数据缺失导致的断崖。",
-      "action": "核对今日跑分结果是否业务上合理（如是否为主动清仓）",
       "date": "2026-12-21",
       "ts": "2026-12-21T08:30:00"
     },
