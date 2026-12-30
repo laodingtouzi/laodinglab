@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新能源要闻 · 第159期 · 2026-12-31 · 老丁实验室</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #f8f9fa;
+            --bg-surface: #ffffff;
+            --text: #1a1a2e;
+            --text-secondary: #4a5568;
+            --text-muted: #718096;
+            --border: #e2e8f0;
+            --border-light: #edf2f7;
+            --accent: #2c5f7c;
+            --accent-light: #e8f0f5;
+            --accent-warm: #8b5a2b;
+            --shadow: rgba(0, 0, 0, 0.04);
+            --shadow-hover: rgba(0, 0, 0, 0.08);
+            --sans: 'Inter', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            --serif: 'Noto Serif SC', Georgia, 'Songti SC', serif;
+            --tag-policy: #1a6b3a;
+            --tag-policy-bg: #e8f0e8;
+            --tag-market: #2c5f7c;
+            --tag-market-bg: #e8f0f5;
+            --tag-tech: #744c9e;
+            --tag-tech-bg: #f0e8f5;
+            --tag-sentiment: #b85c38;
+            --tag-sentiment-bg: #f5ebe8;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: var(--sans);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.8;
+            -webkit-font-smoothing: antialiased;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+            width: 100%;
+        }
+
+        /* ── HEADER ── */
+        .site-header {
+            background: var(--bg-surface);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 24px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .header-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .logo-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .logo-mark {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #2c5f7c, #5a8fa8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            font-weight: 700;
+            color: #fff;
+            flex-shrink: 0;
+        }
+        .site-name {
+            font-family: var(--serif);
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            color: var(--text);
+            line-height: 1.2;
+        }
+        .site-name-en {
+            font-family: 'Roboto Mono', monospace;
+            font-size: 11px;
+            font-weight: 400;
+            color: var(--text-muted);
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            display: block;
+            margin-top: 1px;
+        }
+        .site-nav {
+            display: flex;
+            gap: 24px;
+            align-items: center;
+        }
+        .site-nav a {
+            font-family: var(--sans);
+            font-size: 13px;
+            font-weight: 400;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.2s;
+            position: relative;
+            padding-bottom: 2px;
+        }
+        .site-nav a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #2c5f7c, #5a8fa8);
+            transition: width 0.2s;
+            border-radius: 1px;
+        }
+        .site-nav a:hover { color: var(--accent); }
+        .site-nav a:hover::after { width: 100%; }
+
+        /* ── HERO ── */
+        .hero {
+            background: linear-gradient(135deg, #f8fafc 0%, #e8f0f5 50%, #f0f5f8 100%);
+            padding: 40px 24px 32px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+            position: relative;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 50%; right: 10%;
+            width: 200px; height: 200px;
+            background: radial-gradient(circle, rgba(44, 95, 124, 0.06) 0%, transparent 70%);
+            transform: translateY(-50%);
+            pointer-events: none;
+        }
+        .hero-inner {
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        .hero-eyebrow {
+            font-family: 'Roboto Mono', monospace;
+            font-size: 13px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+        .hero-title {
+            font-family: var(--serif);
+            font-size: 38px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+            line-height: 1.2;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+        .hero-date {
+            font-size: 16px;
+            color: var(--accent);
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        .hero-desc {
+            font-size: 9px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            font-weight: 300;
+            max-width: 480px;
+            margin: 0 auto;
+        }
+        .hero-stats {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        .hero-stat {
+            text-align: center;
+            padding: 12px 24px;
+            background: var(--bg-surface);
+            border-radius: 10px;
+            min-width: 100px;
+            border: 1px solid var(--border);
+        }
+        .hero-stat .number {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        .hero-stat .label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* ── MAIN ── */
+        .main {
+            flex: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 32px 24px 56px;
+            width: 100%;
+        }
+        
+        .section-divider {
+            text-align: center;
+            margin: 48px 0;
+            position: relative;
+        }
+        .section-divider::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border), transparent);
+        }
+        .section-divider-text {
+            display: inline-block;
+            padding: 0 24px;
+            background: var(--bg);
+            position: relative;
+            font-family: var(--serif);
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--accent);
+            letter-spacing: 0.05em;
+        }
+        .section-divider-sub {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+        
+        .content-section {
+            margin-bottom: 40px;
+        }
+        .section-title {
+            font-family: var(--serif);
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 8px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--accent-light);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section-subtitle {
+            font-size: 16px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+            font-weight: 400;
+        }
+        .summary-box {
+            background: var(--accent-light);
+            border-left: 4px solid var(--accent);
+            padding: 16px 20px;
+            border-radius: 0 8px 8px 0;
+            margin-bottom: 24px;
+            font-size: 16px;
+            line-height: 1.8;
+            color: var(--text-secondary);
+        }
+        .summary-box strong {
+            color: var(--accent);
+        }
+        
+        .subsection-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--accent);
+            margin: 24px 0 12px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border-light);
+        }
+        
+        .news-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            transition: box-shadow 0.2s, transform 0.1s;
+        }
+        .news-card:hover {
+            box-shadow: 0 2px 8px var(--shadow-hover);
+            transform: translateY(-1px);
+        }
+        .news-card-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+        }
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+        }
+        .tag-policy { background: var(--tag-policy-bg); color: var(--tag-policy); }
+        .tag-market { background: var(--tag-market-bg); color: var(--tag-market); }
+        .tag-tech { background: var(--tag-tech-bg); color: var(--tag-tech); }
+        .tag-sentiment { background: var(--tag-sentiment-bg); color: var(--tag-sentiment); }
+        .source {
+            font-size: 14px;
+            color: var(--text-muted);
+        }
+        .news-title {
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 6px;
+            line-height: 1.5;
+        }
+        .news-summary {
+            font-size: 15px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+        .text-muted {
+            color: var(--text-muted);
+            font-style: italic;
+        }
+        
+        .region-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .region-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+        }
+        .region-card h4 {
+            font-family: var(--serif);
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border-light);
+        }
+        
+        .sources-section {
+            margin-top: 48px;
+            padding-top: 32px;
+            border-top: 2px solid var(--border);
+        }
+        .sources-section h3 {
+            font-family: var(--serif);
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 20px;
+        }
+        .source-category {
+            margin-bottom: 16px;
+        }
+        .source-category h5 {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--accent);
+            margin-bottom: 8px;
+        }
+        .source-category ul {
+            list-style: none;
+            padding: 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .source-category li {
+            font-size: 14px;
+            color: var(--text-muted);
+            background: var(--border-light);
+            padding: 4px 10px;
+            border-radius: 4px;
+        }
+        
+        /* ── FOOTER ── */
+        .site-footer {
+            padding: 20px 24px;
+            border-top: 1px solid var(--border);
+            background: var(--bg-surface);
+            margin-top: 20px;
+        }
+        .footer-inner {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .footer-brand {
+            font-family: var(--serif);
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+        .footer-note {
+            font-family: 'Roboto Mono', monospace;
+            font-size: 10px;
+            color: var(--text-muted);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+        .footer-disclaimer {
+            font-size: 13px;
+            color: var(--text-muted);
+            line-height: 1.5;
+            max-width: 800px;
+        }
+        
+        @media (max-width: 768px) {
+            .hero { padding: 24px 20px 20px; }
+            .hero-title { font-size: 28px; }
+            .main { padding: 20px 16px 40px; }
+            .section-divider-text { font-size: 18px; }
+            .section-title { font-size: 20px; }
+            .news-card { padding: 12px 16px; }
+            .site-nav { display: none; }
+            .header-inner { justify-content: center; text-align: center; }
+            .footer-inner { justify-content: center; text-align: center; flex-direction: column; }
+            .region-grid { grid-template-columns: 1fr; }
+        }
+
+        /* ── 复制正文浮动按钮（右上角小图标，低调） ── */
+        .copy-fab {
+            position: fixed;
+            top: 14px;
+            right: 14px;
+            z-index: 9998;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255, 255, 255, 0.85);
+            color: #2c5f7c;
+            box-shadow: 0 2px 10px rgba(22, 38, 54, 0.16);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            opacity: 0.6;
+            transition: opacity 0.15s ease, transform 0.15s ease, background 0.2s ease, color 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+        .copy-fab:hover { opacity: 1; transform: scale(1.07); }
+        .copy-fab:active { transform: scale(0.9); }
+        .copy-fab.done {
+            opacity: 1;
+            background: #2e8b57;
+            color: #ffffff;
+        }
+        .toast {
+            position: fixed;
+            left: 50%;
+            bottom: 52px;
+            transform: translateX(-50%) translateY(24px);
+            background: rgba(22, 38, 54, 0.94);
+            color: #ffffff;
+            padding: 13px 22px;
+            border-radius: 12px;
+            font-size: 14.5px;
+            line-height: 1.6;
+            max-width: 86vw;
+            box-sizing: border-box;
+            text-align: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            z-index: 9999;
+            white-space: pre-line;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28);
+        }
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+        @media (max-width: 768px) {
+            .toast { font-size: 13.5px; bottom: 32px; }
+        }
+    </style>
+</head>
+<body>
+<button class="copy-fab" id="copyFab" onclick="copyBrief()" title="复制全文，到豆包朗读" aria-label="复制全文到豆包朗读">📋</button>
+<header class="site-header">
+  <div class="header-inner">
+    <div class="logo-group">
+      <div class="logo-mark">L</div>
+      <div>
+        <div class="site-name">老丁实验室</div>
+        <div class="site-name-en">Laodinglab</div>
+      </div>
+    </div>
+    <nav class="site-nav" style="display:none;">
+      <a href="/">首页</a>
+      <a href="/stockmarketanalysis">选股模型</a>
+      <a href="/globalnewenergydata">装机数据</a>
+      <a href="/newenergynews">新能源要闻</a>
+    </nav>
+  </div>
+</header>
+
+<div id="copy-scope">
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-eyebrow">New Energy Daily Brief · 第159期 · 2026-12-31 周四</div>
+    <h1 class="hero-title">新能源要闻简报</h1>
+    <div class="hero-date">第159期 · 2026-12-31 周四</div>
+    <p class="hero-desc">覆盖光伏、风电、储能、氢能、电力体系等领域的每日要闻</p>
+  </div>
+</section>
+
+<main class="main">
+    <div class="container">
+    
+        <!-- 中国市场 -->
+        <div class="content-section">
+            <h2 class="section-title">🇨🇳 国内新能源动态</h2>
+            <p class="section-subtitle">中国市场 · 光伏 · 风电 · 储能 · 氢能</p>
+            
+            <div class="summary-box">
+                <strong>今日要闻摘要</strong><br>
+                年末国内新能源项目投运与机制建设同步推进。安徽明确独立储能容量电价项目清单，山西公布2027年风光机制电价；上海首个绿电直连项目、甘肃首个“沙戈荒”大基地和内蒙古六座独立储能电站取得进展。企业侧，中创新航、林洋储能和国家电投分别推进产能、合资平台及混合储能技术。舆情继续关注光伏产能出清与*ST亿晶面值退市风险。
+            </div>
+            
+            <h3 class="subsection-title">📋 官方政策</h3>
+            <div class="news-card">
+            <div class="news-card-header">
+                <span class="tag tag-policy">政策</span>
+                <span class="source">安徽省发改委 / 中国储能网</span>
+            </div>
+            <h4 class="news-title">安徽公布独立储能容量电价清单，总规模3.36GW/9.81GWh</h4>
+            <p class="news-summary">安徽省发改委公布可给予容量电价的电网侧独立新型储能项目清单和备选库，共37个项目，规模3.36GW/9.81GWh。其中4个正式清单项目为400MW/800MWh，其余33个进入备选库，将在年度发展规模内按“先并先得”原则依并网时间纳入。</p>
+        </div>
+<div class="news-card">
+            <div class="news-card-header">
+                <span class="tag tag-policy">政策</span>
+                <span class="source">山西省发改委 / 江苏省光伏产业协会</span>
+            </div>
+            <h4 class="news-title">山西2027年新能源机制电价：风电0.270688元、光伏0.29元</h4>
+            <p class="news-summary">山西省发改委公布2027年新能源机制电价竞价结果，风电机制电量42.94亿千瓦时、电价每千瓦时0.270688元；光伏机制电量27.64亿千瓦时、电价0.29元。已投产入选项目自2027年1月1日起执行，未投产项目自申报投产时间次月起执行。</p>
+        </div>
+            
+            <h3 class="subsection-title">🏭 行业动态</h3>
+            <div class="news-card">
+            <div class="news-card-header">
+                <span class="tag tag-market">市场</span>
+                <span class="source">澎湃新闻 / 国网上海市电力公司</span>
+            </div>
+            <h4 class="news-title">上海首个绿电直连项目在崇明并网</h4>
+            <p class="news-summary">冠华崇明风电绿电直连项目于12月30日并网，成为上海首个绿电直连项目。项目风电装机16.68兆瓦，预计年发电量约4000万千瓦时，采用单用户并网型模式，约60%电量由企业生产环节直接消纳，余电可通过市场化方式上网交易。</p>
+        </div>
+<div class="news-card">
+            <div class="news-card-header">
+                <span class="tag tag-market">市场</span>
+                <span class="source">中国能源新闻网 / 中核集团</span>
+            </div>
+            <h4 class="news-title">甘肃首个“沙戈荒”大基地项目实现全容量并网</h4>
+            <p class="news-summary">中核汇能金塔县160万千瓦清洁能源保障项目实现全容量并网，包含90万千瓦风电和70万千瓦光伏。项目将新能源发电、储热调峰和工业供汽结合，投运后预计年均输送绿电34.76亿千瓦时，并配套推进园区供汽系统。</p>
+        </div>
+<div class="news-card">
+            <div class="news-card-header">
+                <span class="tag tag-market">市场</span>
+                <span class="source">中国能源新闻网 / 国家电网报</span>
+            </div>
+            <h4 class="news-title">新疆哈密新能源发电装机突破4000万千瓦</h4>
+            <p class="news-summary">随着十三间房共享储能及风电一体化项目并网，哈密电网新能源装机达到4068.45万千瓦，约占当地总装机的75%。哈密供电公司通过项目专班和并网绿色通道服务风光基地接入，预计“十五五”末当地新能源装机将达到7400万千瓦。</p>
+        </div>
+<div class="news-card">
+            <div class="news-card-header">
+                <span class="tag tag-tech">技术</span>
+                <span class="source">中国能源新闻网 / 央广网</span>
+            </div>
+            <h4 class="news-title">内蒙古电力集团六座独立新型储能电站全部投运</h4>
+            <p class="news-summary">内蒙古电力集团2026年投资建设的库沙、耳字壕、春坤山等6座独立新型储能电站全部投运，总规模200万千瓦/800万千瓦时，均采用磷酸铁锂跟网型技术。集团新型储能规模由此增至260万千瓦/1040万千瓦时，服务新能源消纳和电网保供。</p>
+        </div>
+            
+            <h3 class="subsection-title">🏢 企业动态</h3>
+            <div class="news-card">
+            <div class="news-card-header">
+                <span class="tag tag-market">市场</span>
+                <span class="source">中创新航 / 北方有色网</span>
+            </div>
+            <h4 class="news-title">中创新航自贡基地首批储能电芯下线</h4>
+            <p class="news-summary">中创新航自贡基地于12月26日举行首批储能电芯下线活动。公开信息显示，该项目总投资50亿元，全部建成后规划形成50GWh动力电池与储能系统产能。同期公司披露向小米旗下子公司发行新H股，拟募资约7.79亿港元，主要用于厦门项目及补充流动资金。</p>
+        </div>
+<div class="news-card">
+            <div class="news-card-header">
+                <span class="tag tag-market">市场</span>
+                <span class="source">林洋能源公告 / 北方有色网</span>
+            </div>
+            <h4 class="news-title">林洋储能与东方新能设立3亿元风光储合资平台</h4>
+            <p class="news-summary">林洋能源全资子公司林洋储能与东方新能旗下企业共同设立东方林洋（北京）新能源发展有限公司，注册资本3亿元，双方分别持股30%和70%。合资公司将投资开发新能源与储能项目，协议约定其项目在同等条件下优先采购林洋能源或指定方设备及相关服务。</p>
+        </div>
+<div class="news-card">
+            <div class="news-card-header">
+                <span class="tag tag-tech">技术</span>
+                <span class="source">中国能源新闻网 / 国家电投</span>
+            </div>
+            <h4 class="news-title">国家电投组合式共享储能项目通过冬季满负荷验证</h4>
+            <p class="news-summary">国家电投位于甘肃通渭的“压缩空气+锂电池”组合式网侧共享储能示范项目，在零下10摄氏度环境下完成满负荷充放电循环。项目将压缩空气的长时容量优势与锂电池快速调节能力结合，通过统一控制平台验证低温运行可靠性，为后续商业运行积累数据。</p>
+        </div>
+            
+            <h3 class="subsection-title">📊 舆情速递</h3>
+            <div class="news-card">
+            <div class="news-card-header">
+                <span class="tag tag-sentiment">舆情</span>
+                <span class="source">界面新闻</span>
+            </div>
+            <h4 class="news-title">光伏出清走入深水区：减产、退出与并购并行</h4>
+            <p class="news-summary">界面新闻年末梳理显示，光伏主产业链仍以降负荷、以销定产为主，企业退出方式扩展到重整、并购和跨界资产剥离。业内认为，硅料库存和较低开工率仍制约供需修复，能耗能效强制标准与集采高效化将抬高竞争门槛，但实际产能退出速度仍待观察。</p>
+        </div>
+<div class="news-card">
+            <div class="news-card-header">
+                <span class="tag tag-sentiment">舆情</span>
+                <span class="source">经济观察网 / *ST亿晶公告</span>
+            </div>
+            <h4 class="news-title">*ST亿晶连续16日收盘价低于1元，退市风险持续</h4>
+            <p class="news-summary">*ST亿晶12月30日收于0.23元，连续16个交易日收盘价低于1元。公司公告称，即使后续4个交易日连续涨停，也将触及连续20个交易日低于1元的交易类强制退市条件。作为光伏组件企业，其经营和重整进展受到市场持续关注。</p>
+        </div>
+        </div>
+        
+        <div class="section-divider">
+            <span class="section-divider-text">⋅ ⋅ ⋅</span>
+        </div>
+        
+        <!-- 充电与电网 -->
+        <div class="content-section">
+            <h2 class="section-title">⚡ 充电与电网</h2>
+            <p class="section-subtitle">充电桩 · 电力市场 · 虚拟电厂 · 分布式能源 · 智能微网</p>
+            
+            <div class="summary-box">
+                <strong>今日要闻摘要</strong><br>
+                山西部署电力容量市场和全主体入市，新疆三项750千伏工程补强新能源送出通道。浙江六端柔性直流系统完成关键调试，AI辅助储能测试国际标准立项，电网数字化与灵活性建设持续推进。
+            </div>
+            
+            <div class="news-card">
+            <div class="news-card-header">
+                <span class="tag tag-policy">政策</span>
+                <span class="source">山西省人民政府</span>
+            </div>
+            <h4 class="news-title">山西明确2030年电力容量市场正式运行</h4>
+            <p class="news-summary">山西省政府举行政策吹风会，解读健全完善电力市场体系实施方案。方案提出到2030年电力容量市场正式运行，10千伏及以上工商业用户全部直接参与市场，并推动煤电、新能源、虚拟电厂、智能微电网和车网互动等主体参与，完善中长期、现货、辅助服务和绿电交易协同。</p>
+        </div>
+<div class="news-card">
+            <div class="news-card-header">
+                <span class="tag tag-tech">技术</span>
+                <span class="source">中国能源新闻网 / 中国新闻网</span>
+            </div>
+            <h4 class="news-title">新疆三项750千伏超高压工程建成投运</h4>
+            <p class="news-summary">塔额、克拉玛依、楼兰三项750千伏输变电工程于12月28日投运，合计新增变电容量900万千伏安、线路314.5千米。工程补强塔城、克拉玛依和吐鲁番等区域骨干网架，其中楼兰工程重点服务新能源消纳，为后续大规模并网和疆电外送预留通道。</p>
+        </div>
+<div class="news-card">
+            <div class="news-card-header">
+                <span class="tag tag-tech">技术</span>
+                <span class="source">中国能源新闻网 / 国网浙江电力</span>
+            </div>
+            <h4 class="news-title">世界首个六端柔性直流输电系统完成关键阶段调试</h4>
+            <p class="news-summary">国网浙江电力完成舟山六端柔性直流输电系统三阶段共359项试验，验证多座换流站协同主动支撑电网的能力，为25.2万千瓦海上风电接入奠定基础。系统采用自适应构网型技术，支持海岛电网在联网与独立运行模式间平稳切换，后续将开展动态性能和大功率试验。</p>
+        </div>
+<div class="news-card">
+            <div class="news-card-header">
+                <span class="tag tag-tech">技术</span>
+                <span class="source">中国能源新闻网 / 国网上海电科院</span>
+            </div>
+            <h4 class="news-title">国内首个“人工智能+储能测试”国际标准立项</h4>
+            <p class="news-summary">由国网上海电科院牵头的IEC TR 62933-2-202标准以94%赞成率通过立项，聚焦人工智能在电力储能系统性能测试与评估中的应用。标准将研究数据质量、算法、不确定度和可信度评估，为AI辅助长期性能外推、持续评估及动态测试建立技术框架。</p>
+        </div>
+        </div>
+        
+        <div class="section-divider">
+            <span class="section-divider-text">⋅ ⋅ ⋅</span>
+        </div>
+        
+        <!-- 全球动态 -->
+        <div class="content-section">
+            <h2 class="section-title">🌍 全球新能源市场</h2>
+            <p class="section-subtitle">欧洲 · 北美 · 亚太 · 政策与市场动态</p>
+            
+            <div class="summary-box">
+                <strong>今日要闻摘要</strong><br>
+                欧洲推进德国陆上风电、法国钠离子储能合作及西班牙绿氢项目咨询；美洲关注马萨诸塞州海上风电资金与俄勒冈光储项目。亚太则有印度电池产能、阿曼风光项目和菲律宾微网建设落地。
+            </div>
+            
+            <div class="region-grid">
+                <div class="region-card">
+                    <h4>🇪🇺 欧洲 / Europe</h4>
+                    <div class="news-card">
+            <div class="news-card-header">
+                <span class="tag tag-market">市场</span>
+                <span class="source">Energies Media / GE Vernova</span>
+            </div>
+            <h4 class="news-title">GE Vernova获德国16.5兆瓦陆上风机订单</h4>
+            <p class="news-summary">GE Vernova与德国Stadtwerke Heidenheim签署协议，为Schlotberg-Jüchsen风电场供应3台5.5兆瓦、叶轮直径158米的陆上风机，总容量16.5兆瓦，并包含20年长期服务协议。这是双方采用GE Vernova风机的第六个项目，体现设备供应与长期运维绑定。</p>
+        </div>
+<div class="news-card">
+            <div class="news-card-header">
+                <span class="tag tag-tech">技术</span>
+                <span class="source">POWER Magazine / 宁德时代</span>
+            </div>
+            <h4 class="news-title">宁德时代与Entech合作在欧洲部署钠离子储能</h4>
+            <p class="news-summary">宁德时代与法国Entech签署谅解备忘录，计划在法国及其他欧洲市场的储能项目中应用天恒钠离子储能系统，合作由既有锂电项目延伸至钠电。双方此前合作过64MWh和134MWh项目，本次尚未披露新增项目容量、金额及具体交付时间表。</p>
+        </div>
+<div class="news-card">
+            <div class="news-card-header">
+                <span class="tag tag-policy">政策</span>
+                <span class="source">Economía Digital</span>
+            </div>
+            <h4 class="news-title">西班牙Avalon调整130兆瓦绿氢项目并重启公众咨询</h4>
+            <p class="news-summary">Avalon Renovables调整西班牙加的斯Jaulón绿氢项目，将制氢厂迁至Arcos de la Frontera，维持130兆瓦电解能力，配套光伏增至167.7兆瓦、电池储能增至916.76兆瓦时。项目仍待综合环境许可，新一轮公众意见征集持续至2027年2月8日。</p>
+        </div>
+                </div>
+                <div class="region-card">
+                    <h4>🇺🇸 北美 / Americas</h4>
+                    <div class="news-card">
+            <div class="news-card-header">
+                <span class="tag tag-policy">政策</span>
+                <span class="source">reNEWS</span>
+            </div>
+            <h4 class="news-title">马萨诸塞州预算提案安排海上风电专项资金</h4>
+            <p class="news-summary">美国马萨诸塞州28.2亿美元补充预算会议报告包含两项海上风电安排：2026和2027财年每年最多向行业投资信托基金转入3500万美元，并在州清洁能源中心设立前期开发与项目加速基金，规模至少1000万美元。相关安排仍需最终立法程序确认，尚非具体项目拨款。</p>
+        </div>
+<div class="news-card">
+            <div class="news-card-header">
+                <span class="tag tag-market">市场</span>
+                <span class="source">OPB</span>
+            </div>
+            <h4 class="news-title">美国Warm Springs部落推进250兆瓦光储项目</h4>
+            <p class="news-summary">美国俄勒冈州Warm Springs部落确定建设首个光伏与电池项目Salmonfly，光伏装机最高250兆瓦，配套电池接近200兆瓦、可持续放电约4小时。BrightNight将租赁土地25年并负责建设，波特兰通用电气拟运营维护，项目计划2029年投运。</p>
+        </div>
+                </div>
+                <div class="region-card">
+                    <h4>🌏 亚太其他 / Asia-Pacific</h4>
+                    <div class="news-card">
+            <div class="news-card-header">
+                <span class="tag tag-market">市场</span>
+                <span class="source">ESS News / Fujiyama Power Systems</span>
+            </div>
+            <h4 class="news-title">印度Fujiyama投产2吉瓦时锂电池制造产能</h4>
+            <p class="news-summary">印度Fujiyama Power Systems在中央邦Ratlam工厂投产2GWh锂离子电池制造产能，使公司总产能增至约2.5GWh；当地另有1GWh规划产能待投运。公司公告未明确新产线对应电芯、电池包或成品系统，也未披露具体化学体系、客户和投资额。</p>
+        </div>
+<div class="news-card">
+            <div class="news-card-header">
+                <span class="tag tag-market">市场</span>
+                <span class="source">TotalEnergies</span>
+            </div>
+            <h4 class="news-title">阿曼327兆瓦风光项目投入商业运营</h4>
+            <p class="news-summary">阿曼Riyah 1、Riyah 2风电项目和North Oman Solar光伏项目正式投运，合计外送容量327兆瓦，总投资约1.1亿阿曼里亚尔。OQ Alternative Energy与TotalEnergies分别持股51%和49%，全部电量由阿曼石油开发公司按18年购电协议采购。</p>
+        </div>
+<div class="news-card">
+            <div class="news-card-header">
+                <span class="tag tag-market">市场</span>
+                <span class="source">InsiderPH</span>
+            </div>
+            <h4 class="news-title">菲律宾24个离网光储微电网项目启动建设</h4>
+            <p class="news-summary">菲律宾Maharlika Consortium启动24个离网微电网建设，其中20个位于巴拉望，宿务和奎松各2个，总投资约21亿菲律宾比索。项目组合光伏、电池储能、混合发电、智能电表和配电网，目标为超过1.15万户家庭提供全天候电力，惠及逾5万人。</p>
+        </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 信息来源（不纳入朗读复制范围） -->
+        </div><!-- /copy-scope -->
+
+        <div class="sources-section">
+            <h3>附录：信息来源统计</h3>
+            <div class="source-category"><h5>中国行业媒体</h5><ul><li>中国能源新闻网</li><li>澎湃新闻</li><li>界面新闻</li><li>经济观察网</li><li>中国储能网</li><li>北方有色网</li></ul></div><div class="source-category"><h5>国际媒体</h5><ul><li>Energies Media</li><li>POWER Magazine</li><li>Economía Digital</li><li>reNEWS</li><li>OPB</li><li>ESS News</li><li>InsiderPH</li></ul></div><div class="source-category"><h5>龙头企业与研究</h5><ul><li>山西省发展和改革委员会</li><li>安徽省发展和改革委员会</li><li>山西省人民政府</li><li>中核集团</li><li>国家电网报</li><li>内蒙古电力集团</li><li>中创新航</li><li>林洋能源</li><li>国家电投</li><li>GE Vernova</li><li>宁德时代</li><li>TotalEnergies</li></ul></div>
+        </div>
+        
+    </div>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span class="footer-brand">老丁实验室 · Laodinglab</span>
+    <span class="footer-note">laodinglab.com · 独立研究 · 持续更新</span>
+  </div>
+  <div class="footer-inner" style="margin-top: 8px;">
+    <span class="footer-disclaimer">⚠️ 免责声明：本简报由自动化系统整理生成，内容仅供参考，不构成投资建议。信息来源为公开新闻，请自行核实。</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+    var toastEl = document.getElementById('toast');
+    var toastTimer = null;
+
+    function showToast(msg, ms) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+            toastEl.classList.remove('show');
+        }, ms || 3000);
+    }
+
+    function cleanText(raw) {
+        var lines = raw.split('\n');
+        var out = [];
+        var prevBlank = false;
+        for (var i = 0; i < lines.length; i++) {
+            var line = lines[i].replace(/\s+/g, ' ').trim();
+            if (line === '') {
+                if (!prevBlank && out.length > 0) out.push('');
+                prevBlank = true;
+            } else {
+                out.push(line);
+                prevBlank = false;
+            }
+        }
+        while (out.length > 0 && out[out.length - 1] === '') out.pop();
+        return out.join('\n');
+    }
+
+    function legacyCopy(text) {
+        /* iOS/Android 兼容的同步复制：必须在用户手势内同步执行 */
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '0';
+        ta.style.left = '0';
+        ta.style.width = '2em';
+        ta.style.height = '2em';
+        ta.style.padding = '0';
+        ta.style.border = 'none';
+        ta.style.outline = 'none';
+        ta.style.background = 'transparent';
+        ta.style.fontSize = '16px';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try { ta.setSelectionRange(0, text.length); } catch (e) {}
+        var ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+        return ok;
+    }
+
+    window.copyBrief = function () {
+        var scope = document.getElementById('copy-scope');
+        if (!scope) return;
+        var text = cleanText(scope.innerText);
+        var fab = document.getElementById('copyFab');
+
+        function onCopied(ok) {
+            if (!ok) {
+                showToast('❌ 复制失败，请长按页面手动全选复制', 3500);
+                return;
+            }
+            if (fab) {
+                fab.classList.add('done');
+                fab.textContent = '✓';
+                setTimeout(function () {
+                    fab.classList.remove('done');
+                    fab.textContent = '📋';
+                }, 2000);
+            }
+            showToast('✅ 正文已复制（' + text.length + ' 字）\n正在尝试打开豆包 App…', 2400);
+
+            setTimeout(function () {
+                window.location.href = 'doubao://';
+            }, 600);
+
+            setTimeout(function () {
+                if (!document.hidden) {
+                    showToast('如豆包未自动打开：\n请手动切换到豆包 App，长按输入框粘贴即可朗读', 5200);
+                }
+            }, 3200);
+        }
+
+        /* 优先同步 execCommand（iOS Safari 手势内最可靠），失败立即兜 clipboard API */
+        if (legacyCopy(text)) {
+            onCopied(true);
+            return;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(
+                function () { onCopied(true); },
+                function () { onCopied(false); }
+            );
+        } else {
+            onCopied(false);
+        }
+    };
+})();
+</script>
+
+</body>
+</html>
