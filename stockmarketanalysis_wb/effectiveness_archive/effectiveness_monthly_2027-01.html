@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-page-node-id="V4EPJhnthAeVCBBBlz4c8K">
+<head data-page-node-id="duEyh6uNLP6IJzVxLGvukl">
+<meta charset="UTF-8" data-page-node-id="fsca9XLkgb1JxCxPN07xMW">
+<meta name="viewport" content="width=device-width, initial-scale=1.0" data-page-node-id="mtKesegr9sNhI0YN11UKEV">
+<title>全球选股模型 v5 (WB版) · 有效性验证报告</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet" data-page-node-id="eC33y9tlrnfTbnGImuhx0x">
+<style>
+:root {
+  --bg: #f5f0ff; --card-bg: #fff; --border: #e9ddf5;
+  --text: #1c1917; --text-secondary: #57534e; --text-muted: #a8a29e;
+  --primary: #5f01d1; --primary-light: #f3e8ff;
+  --buy: #c8102e; --sell: #16a34a; --hold: #d97706; --neutral: #64748b;
+  --h-color: #5f01d1; --m-color: #d97706; --m-down: #16a34a;
+  --radius: 8px; --shadow: 0 1px 3px rgba(95,1,209,0.08);
+  --cn-red: #c8102e; --hk-purple: #5f01d1; --us-blue: #001f54;
+  --sans: 'Inter', 'Noto Sans SC', 'PingFang SC', sans-serif;
+  --serif: 'Noto Serif SC', Georgia, serif;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--sans); background: var(--bg); color: var(--text); line-height: 1.6; padding: 20px; }
+.container { max-width: 1200px; margin: 0 auto; }
+
+/* Header */
+header { text-align: center; margin-bottom: 30px; padding: 25px 0; border-bottom: 2px solid var(--primary); }
+header h1 { font-family: var(--serif); font-size: 1.6rem; color: var(--text); margin-bottom: 8px; }
+header h1 .wb-tag { font-family: 'Playfair Display', serif; font-style: italic; color: var(--primary); font-size: 1.3rem; }
+header .meta { font-size: 0.85rem; color: var(--text-secondary); }
+header .meta span { margin: 0 12px; }
+
+/* Cards */
+.card { background: var(--card-bg); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 24px; overflow: hidden; }
+.card-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.card-header h2 { font-family: var(--serif); font-size: 1.1rem; font-weight: 600; color: var(--text); }
+.card-header .badge { font-size: 0.75rem; padding: 3px 10px; border-radius: 12px; background: var(--primary-light); color: var(--primary); font-weight: 500; }
+.card-body { padding: 20px; }
+
+/* Tables */
+table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+th, td { padding: 10px 12px; text-align: center; border-bottom: 1px solid var(--border); }
+th { background: var(--bg); font-weight: 600; font-size: 0.8rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; position: sticky; top: 0; }
+tr:hover { background: #faf5ff; }
+td.num { font-family: 'SF Mono', Monaco, monospace; text-align: right; }
+.positive { color: var(--buy); font-weight: 600; }
+.negative { color: var(--sell); font-weight: 600; }
+.neutral-num { color: var(--neutral); }
+.empty-cell { color: var(--text-muted); font-style: italic; }
+
+/* Sub-sections inside card body */
+.sub-title { font-family: var(--serif); font-size: 0.95rem; font-weight: 600; color: var(--text); margin: 22px 0 10px; padding-left: 10px; border-left: 3px solid var(--primary); }
+.sub-title:first-child { margin-top: 0; }
+.note { font-size: 0.8rem; color: var(--text-secondary); margin-top: 8px; line-height: 1.6; }
+.gap-note { background: #fff7ed; border: 1px solid #fed7aa; border-radius: var(--radius); padding: 10px 14px; font-size: 0.82rem; color: #b45309; margin-top: 12px; line-height: 1.6; }
+.grade-badge { display: inline-block; min-width: 22px; padding: 1px 7px; border-radius: 10px; font-weight: 700; font-size: 0.82rem; }
+.grade-A { background: #dcfce7; color: #15803d; }
+.grade-B { background: #e0e7ff; color: #1d4ed8; }
+.grade-C { background: #fef3c7; color: #b45309; }
+.grade-D { background: #fee2e2; color: #b91c1c; }
+
+/* Stat grid */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px; }
+.stat-item { background: var(--bg); border-radius: var(--radius); padding: 16px; text-align: center; }
+.stat-item .value { font-size: 1.5rem; font-weight: 700; margin-bottom: 4px; }
+.stat-item .label { font-size: 0.8rem; color: var(--text-secondary); }
+
+/* Collapsible */
+.collapsible { border: 1px solid var(--border); border-radius: var(--radius); margin-top: 16px; }
+.collapsible-header { padding: 12px 16px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; background: var(--bg); }
+.collapsible-header:hover { background: #ede0f7; }
+.collapsible-header h3 { font-size: 0.95rem; font-weight: 600; }
+.collapsible-body { display: none; padding: 16px; }
+.collapsible-body.open { display: block; }
+.toggle-icon { font-size: 0.8rem; color: var(--text-muted); transition: transform 0.2s; }
+.collapsible-header.active .toggle-icon { transform: rotate(180deg); }
+
+/* Footer */
+footer { text-align: center; padding: 30px 0; font-size: 0.8rem; color: var(--text-muted); border-top: 1px solid var(--border); margin-top: 20px; }
+footer a { color: var(--primary); text-decoration: none; }
+
+/* Back link */
+.back-link { display: inline-block; margin-bottom: 16px; font-size: 0.85rem; color: var(--primary); text-decoration: none; }
+.back-link:hover { text-decoration: underline; }
+
+/* Market badges */
+.market-cn { background: #fef3c7; color: var(--cn-red); padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+.market-hk { background: #f3e8ff; color: var(--hk-purple); padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+.market-us { background: #e0e7ff; color: var(--us-blue); padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; }
+
+/* MSAM Card */
+.msam-card { border-left: 4px solid var(--neutral); }
+.msam-green { border-left-color: #16a34a; }
+.msam-yellow { border-left-color: #d97706; }
+.msam-red { border-left-color: #dc2626; }
+.msam-signal { font-size: 0.8rem; padding: 4px 12px; border-radius: 12px; font-weight: 600; white-space: nowrap; }
+.msam-signal-green { background: #dcfce7; color: #16a34a; }
+.msam-signal-yellow { background: #fef3c7; color: #d97706; }
+.msam-signal-red { background: #fee2e2; color: #dc2626; }
+.msam-summary { font-size: 0.95rem; margin-bottom: 16px; line-height: 1.7; color: var(--text-secondary); }
+.msam-routing-table th { font-size: 0.75rem; }
+.msam-routing-table td { font-size: 0.85rem; }
+.msam-recommendation { background: #fff7ed; border: 1px solid #fed7aa; border-radius: var(--radius); padding: 14px 16px; margin-bottom: 16px; }
+.msam-recommendation-title { font-weight: 600; color: #d97706; margin-bottom: 8px; font-size: 0.9rem; }
+.msam-recommendation-body { color: var(--text-secondary); line-height: 1.6; font-size: 0.88rem; }
+.msam-footer { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--text-muted); padding-top: 12px; border-top: 1px solid var(--border); flex-wrap: wrap; gap: 8px; }
+
+/* 历史报告回看条（2026-12-30 老丁要求） */
+.archive-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; background: var(--card-bg);
+  border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
+  padding: 10px 16px; margin-bottom: 18px; font-size: 0.86rem; }
+.archive-bar label { font-weight: 600; color: var(--primary); white-space: nowrap; }
+.archive-bar select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border);
+  border-radius: 6px; padding: 5px 10px; cursor: pointer; min-width: 220px; }
+.archive-bar select:focus { outline: 2px solid var(--primary-light); border-color: var(--primary); }
+.archive-hint { color: var(--text-muted); font-size: 0.76rem; margin-left: auto; }
+
+/* Responsive */
+@media (max-width: 768px) {
+  .archive-hint { margin-left: 0; width: 100%; }
+  .stat-grid { grid-template-columns: 1fr 1fr; }
+  th, td { padding: 8px 6px; font-size: 0.8rem; }
+  body { padding: 12px; }
+  header h1 { font-size: 1.3rem; }
+}
+</style>
+</head>
+<body data-page-node-id="cQgtI8a8I0iBkhlJ5bx1D8">
+<div class="container" data-page-node-id="Jikqo4at4uKg8IPE4eRxbe">
+
+<a href="https://laodinglab.com/stockmarketanalysis_wb" class="back-link" data-page-node-id="ri47CSCZWbF4SRrzM9LHso">← 返回每日选股报告 (WB版)</a>
+
+<div class="archive-bar"><label for="wbArchiveSelect">📅 历史报告回看</label><select id="wbArchiveSelect" aria-label="选择历史有效性报告"><option value="" selected>最新一期（2027-01-02）</option><option value="effectiveness_2026-12-30.html">周报 · 2026-12-30</option></select><span class="archive-hint">默认最新一期 · 保留 90 天（约 4×3 周报 + 3 份月报，共 1 份）</span></div>
+
+<header data-page-node-id="b3OWmpBBCLM9aBBZ9O4aJD">
+  <h1 data-page-node-id="uyuxts2raScKWuPVaetsc3">全球选股模型 v5 <span class="wb-tag" data-page-node-id="zUfSd4hodhAk3xUulbPiDp">WB</span> · 有效性验证报告</h1>
+  <div class="meta" data-page-node-id="0JG7shAxcXzjtHEBQGCmtE">
+    <span data-page-node-id="znIr0BHz1jMejOfAHGsRXq">数据截止: 2027-01-02</span>
+    <span data-page-node-id="0clanVpWlqG8UrXwRGrNQF">下次更新: 2027-01-09</span>
+    <span data-page-node-id="DZuUWvLVzEkBe4HC04c69L">跟踪样本: 3424 只</span>
+  </div>
+  <details class="contam-capsule" style="margin:10px 0;padding:8px 14px;border-left:3px solid #d97706;background:#fffbeb;border-radius:6px;font-size:12.5px;color:#78350f"><summary style="cursor:pointer;font-weight:600">⚠️ 统计口径：已排除 4 段历史数据污染期（P0~P3，点击展开明细）</summary><ul style="margin:8px 0 4px 18px;line-height:1.7"><li><b>P0-2026-09-16-kline-freeze</b>（2026-08-25 ~ 2026-09-16）：K线主源冻结导致技术指标失真　<a href="docs/事故复盘_K线主源冻结_20260916.md" style="color:#b45309">事故复盘</a></li><li><b>P1-2026-09-24-kline-freeze-residual</b>（2026-09-17 ~ 2026-09-24）：K线冻结残留期：9/17–9/24 评分系用陈旧 K线计算　<a href="" style="color:#b45309">事故复盘</a></li><li><b>P2-2026-10-15-pool-only-refresh</b>（2026-10-07 ~ 2026-10-15）：每日刷新范围被收窄为「池内」导致池外 K线冻结　<a href="output/复盘_每日刷新收窄为池内_20261016.md" style="color:#b45309">事故复盘</a></li><li><b>P3-2026-11-01-adjustment-basis-pollution</b>（2021-02-05 ~ 2026-11-10）：复权口径污染：前复权价/不复权价交替写入同一序列（36 只）　<a href="scripts/repair_adjustment_contamination.py" style="color:#b45309">事故复盘</a></li></ul><div>处理：不重算历史评分，上述区间已从所有前瞻收益/因子归因统计中排除；2027-01-04 纪元后的统计与旧纪元严格隔离。</div></details>
+  
+</header>
+
+<!-- Layer 1 · 本周决策摘要（2026-12-29 改版） -->
+<div class="card" style="border-left:4px solid var(--primary)">
+  <div class="card-header">
+    <h2>📌 本周决策摘要（2026-12-25 ~ 2027-01-01）</h2>
+    <span class="badge">周度操作指南</span>
+  </div>
+  <div class="card-body">
+    <div class="stat-grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+      <div class="stat-item"><div class="value">274</div><div class="label">本周买入（只）</div></div>
+      <div class="stat-item"><div class="value">480</div><div class="label">本周卖出（只）</div></div>
+      <div class="stat-item"><div class="value" style="font-size:0.95rem;line-height:1.5">纪元/裁池结转 467只、A1 时间止损 5只、资金约束轮换 5只、止盈/MACD 2只、A2 硬止损 1只</div><div class="label">卖出主因分布</div></div>
+      <div class="stat-item"><div class="value" style="font-size:0.9rem;line-height:1.5">H→已出 167只、M→已出 45只、新入→H 36只、M↓→已出 28只、H→H 16只、M↓→H 3只 等 7 类迁移</div><div class="label">H/M 状态迁移（2026-12-25 → 2027-01-01）</div></div>
+    </div>
+    <div class="sub-title">① 本周盈利卡：组合 vs 全市场等权基准</div>
+    <table><thead><tr><th>市场</th><th>起始日</th><th>截止日</th><th>组合净值变动</th><th>全市场等权</th><th>超额</th><th>持仓数</th></tr></thead>
+      <tbody><tr><td>A股</td><td>2026-12-25</td><td>2027-01-01</td><td class="num negative">-5.15%</td><td class="num positive">+1.40%</td><td class="num negative">-6.55%</td><td class="num ">39</td></tr>
+<tr><td>港股</td><td>2026-12-25</td><td>2027-01-01</td><td class="num negative">-2.35%</td><td class="num negative">-1.32%</td><td class="num negative">-1.04%</td><td class="num ">11</td></tr>
+<tr><td>美股</td><td>2026-12-25</td><td>2027-01-01</td><td class="num negative">-2.64%</td><td class="num negative">-1.97%</td><td class="num negative">-0.67%</td><td class="num ">7</td></tr></tbody></table>
+    <div class="sub-title">② 风险与待复核</div>
+    <p style="font-size:0.88rem;color:var(--text-secondary);line-height:1.7">
+      <b>持仓快照</b>：A股 39只 / 浮亏>10% 0只 / 均值 +1.83%；港股 11只 / 浮亏>10% 0只 / 均值 +1.29%；美股 7只 / 浮亏>10% 0只 / 均值 -0.17%<br>
+      <b>宏观轮动</b>：轮动文件 2027-01-02（0天，>3天自动不叠加）｜关注板块：银行·非银金融、军工·国防、油气·煤炭·电力、有色·黄金·化工
+    </p>
+    <div class="note" style="background:var(--primary-light);padding:12px 14px;border-radius:var(--radius);margin-top:12px">
+      <b>一句话结论</b>：本周组合等权平均超额 -2.75%（跑输全市场等权基准）<br>
+      <b>操作建议</b>：进入谨慎观察：核查是否行情风格漂移或因子失效，不临时改参
+    </div>
+  </div>
+</div>
+
+<!-- 0. MSAM 山姆先生策略建议 -->
+<div class="card msam-card msam-green" data-page-node-id="QeL5c0GaS6422MxV7oyhVj">
+  <div class="card-header" data-page-node-id="3CWlcTG5MYFbHf8MGdkGQA">
+    <h2 data-page-node-id="6oUc9wq8GKFzoIUfeocjUb">🎯 山姆先生策略建议 (MSAM)</h2>
+    <span class="msam-signal msam-signal-green" data-page-node-id="A5mmknH43pq3mGtzg6ENrQ">✅ 运行正常</span>
+  </div>
+  <div class="card-body" data-page-node-id="s39HpWblCyUXIfsw5awI15">
+    <div class="msam-summary" data-page-node-id="6G4pd1ExcyoI5ptQRCAIgi">当前分市场路由：A股 B_v2.1 / 港股 A_v1.0 / 美股 X_Lite_v1.0；本周维持，盈利能力与因子有效性见下方周度决策简报与分层表。</div>
+    <table class="msam-routing-table" data-page-node-id="DhVR5ul9pl1PimV6c55N7K">
+      <thead data-page-node-id="bg3QxXQ5GjmQSkCPTiYExC">
+        <tr data-page-node-id="8HklnF8DB4428RVZJEgu4f">
+          <th data-page-node-id="DJ3nMFlkKEBIOjx1ywifxu">市场</th>
+          <th data-page-node-id="IxXjTQHybHtGAhtl8VYX2K">当前策略</th>
+          <th data-page-node-id="daSD7HWn7yivnmU8cDZ8Ao">回测均收益/笔</th>
+          <th data-page-node-id="pXAogtay7Ij1UuR2ZjHJMf">回测样本</th>
+          <th data-page-node-id="VQcDAhCoiQetlSHXIKvjNG">候选调整</th>
+        </tr>
+      </thead>
+      <tbody data-page-node-id="UrhprTST7QrQ6uKAE5vV3f">
+        <tr><td>A股</td><td>B_v2.1</td><td class="num ">+29.06%</td><td class="num ">142</td><td>维持</td></tr>
+<tr><td>港股</td><td>A_v1.0</td><td class="num ">+3.34%</td><td class="num ">813</td><td>维持</td></tr>
+<tr><td>美股</td><td>X_Lite_v1.0</td><td class="num ">+50.56%</td><td class="num ">30</td><td>维持</td></tr>
+      </tbody>
+    </table>
+    
+    <div class="msam-footer" data-page-node-id="hCVbwYtCbbfzL4KPxwvwBf">
+      <span data-page-node-id="Ic8ulwtbNGCrH1rMvIu7Ds">上次调整: 2026-08-20 — 用户指令：废弃 A_v2.0（回测判定为不明智：胜率骤降、频率超预算），HK 路由切回 A_v1.0 作为 A 策略代表版本；A_v1.5 同步重命名为 A_v0.5</span>
+      <span data-page-node-id="jiBY3CUaPAyclmQi8fwhRr">下次评估: 2026-09-06（已过期，改按每周有效性报告滚动审视）</span>
+    </div>
+  </div>
+</div>
+
+<!-- Layer 2 · 三档时间切片与信号→组合桥接（2026-12-29 改版） -->
+<div class="card">
+  <div class="card-header">
+    <h2>📊 分市场有效性仪表盘（近1周 / 近4周 / 近13周）</h2>
+    <span class="badge">统一基准口径</span>
+  </div>
+  <div class="card-body">
+    <div class="sub-title">① 组合 vs 全市场等权基准（分市场 · 三档切片）</div>
+    <table><thead><tr><th>窗口</th><th>市场</th><th>起止</th><th>组合收益</th><th>全市场等权</th><th>超额</th></tr></thead>
+      <tbody><tr><td>近 1 周</td><td>A股</td><td>2026-12-25~2027-01-01</td><td class="num negative">-5.15%</td><td class="num positive">+1.40%</td><td class="num negative">-6.55%</td></tr>
+<tr><td>近 1 周</td><td>港股</td><td>2026-12-25~2027-01-01</td><td class="num negative">-2.35%</td><td class="num negative">-1.32%</td><td class="num negative">-1.04%</td></tr>
+<tr><td>近 1 周</td><td>美股</td><td>2026-12-25~2027-01-01</td><td class="num negative">-2.64%</td><td class="num negative">-1.97%</td><td class="num negative">-0.67%</td></tr>
+<tr><td>近 4 周</td><td>A股</td><td>2026-12-04~2027-01-01</td><td class="num negative">-2.95%</td><td class="num positive">+0.38%</td><td class="num negative">-3.32%</td></tr>
+<tr><td>近 4 周</td><td>港股</td><td>2026-12-04~2027-01-01</td><td class="num positive">+0.54%</td><td class="num positive">+1.19%</td><td class="num negative">-0.65%</td></tr>
+<tr><td>近 4 周</td><td>美股</td><td>2026-12-04~2027-01-01</td><td class="num negative">-0.08%</td><td class="num negative">-2.20%</td><td class="num positive">+2.12%</td></tr>
+<tr><td>近 13 周</td><td>A股</td><td>2026-09-24~2027-01-01</td><td class="num negative">-0.40%</td><td class="num negative">-12.83%</td><td class="num positive">+12.42%</td></tr>
+<tr><td>近 13 周</td><td>港股</td><td>2026-09-24~2027-01-01</td><td class="num negative">-0.10%</td><td class="num negative">-15.38%</td><td class="num positive">+15.28%</td></tr>
+<tr><td>近 13 周</td><td>美股</td><td>2026-09-24~2027-01-01</td><td class="num negative">-6.04%</td><td class="num positive">+0.59%</td><td class="num negative">-6.62%</td></tr></tbody></table>
+    <p class="note">当前为旧纪元；2027-01-04 后自动切换新纪元口径，旧纪元累计不与之混算。</p>
+    <div class="sub-title">② 信号 → 组合桥接（解释「入选收益」与「组合 NAV」为何不同）</div>
+    <table><thead><tr><th>窗口</th><th>市场</th><th>BUY样本(7日成熟)</th><th>信号7日等权</th><th>全市场等权</th><th>组合NAV</th><th>差值</th></tr></thead>
+      <tbody><tr><td>近 1 周</td><td>A股</td><td class="num ">1</td><td class="num negative">-0.08%</td><td class="num positive">+1.40%</td><td class="num negative">-5.15%</td><td class="num ">-5.07%</td></tr>
+<tr><td>近 1 周</td><td>港股</td><td class="num ">0</td><td class="num neutral-num">—</td><td class="num negative">-1.32%</td><td class="num negative">-2.35%</td><td>—</td></tr>
+<tr><td>近 1 周</td><td>美股</td><td class="num ">0</td><td class="num neutral-num">—</td><td class="num negative">-1.97%</td><td class="num negative">-2.64%</td><td>—</td></tr>
+<tr><td>近 4 周</td><td>A股</td><td class="num ">15</td><td class="num positive">+2.42%</td><td class="num positive">+0.38%</td><td class="num negative">-2.95%</td><td class="num ">-5.36%</td></tr>
+<tr><td>近 4 周</td><td>港股</td><td class="num ">31</td><td class="num positive">+1.57%</td><td class="num positive">+1.19%</td><td class="num positive">+0.54%</td><td class="num ">-1.03%</td></tr>
+<tr><td>近 4 周</td><td>美股</td><td class="num ">8</td><td class="num positive">+1.07%</td><td class="num negative">-2.20%</td><td class="num negative">-0.08%</td><td class="num ">-1.15%</td></tr>
+<tr><td>近 13 周</td><td>A股</td><td class="num ">75</td><td class="num positive">+1.04%</td><td class="num negative">-12.83%</td><td class="num negative">-0.40%</td><td class="num ">-1.45%</td></tr>
+<tr><td>近 13 周</td><td>港股</td><td class="num ">140</td><td class="num positive">+0.22%</td><td class="num negative">-15.38%</td><td class="num negative">-0.10%</td><td class="num ">-0.31%</td></tr>
+<tr><td>近 13 周</td><td>美股</td><td class="num ">34</td><td class="num negative">-2.02%</td><td class="num positive">+0.59%</td><td class="num negative">-6.04%</td><td class="num ">-4.02%</td></tr></tbody></table>
+    <p class="note">「信号7日等权」为窗口内 BUY 后 7 日等权、未扣成本；「组合NAV」为实际持仓按风险仓位加权结果。二者差异来自仓位权重、现金/融资、已持有老仓、交易成本及卖出避损，不能用单一信号均值直接判定组合盈亏。</p>
+  </div>
+</div>
+
+<!-- 1. 入选决策有效性 -->
+<div class="card" data-page-node-id="qk0YMGR7Qi51KbP0zgJXXp">
+  <div class="card-header" data-page-node-id="UDkY2xEGHHstZJkJ9Qf3kl">
+    <h2 data-page-node-id="D4jUNn6yVDD5Jr1TWH9I6M">一、入选决策有效性（赚钱效应）</h2>
+    <span class="badge" data-page-node-id="Ap1E1zlIR69IIi4JiofdyC">累计 1916 只入选</span>
+  </div>
+  <div class="card-body" data-page-node-id="kFF8EXjeAV9mqeP4vRZLgG">
+    <div class="stat-grid" data-page-node-id="dVV188qPIty3DZefsXkQ0R">
+      <div class="stat-item" data-page-node-id="qX2rUPLoO1crM2DX3Ijf7c">
+        <div class="value positive" data-page-node-id="Vec3Es5FTg6j1FMaf4W9XH">-0.09%</div>
+        <div class="label" data-page-node-id="FGOWOY8COrxsbM41mErZxV">入选后7天平均收益</div>
+      </div>
+      <div class="stat-item" data-page-node-id="ugbafgyiQUHlZ3ILn6pCEg">
+        <div class="value" data-page-node-id="FXqTGlUXNqdFALjEamhkXx">52.0%</div>
+        <div class="label" data-page-node-id="jjqxsLrfgQ7mNNqbZDMlb1">7天正收益比例</div>
+      </div>
+      <div class="stat-item" data-page-node-id="1b1wfnVGQ1zdTCexMAfrqJ">
+        <div class="value positive" data-page-node-id="cRYE3IdzXUfyDITrHQ9sNW">-0.19%</div>
+        <div class="label" data-page-node-id="lQOh8UXfNGvTJgNVoo4uJH">入选后14天平均收益</div>
+      </div>
+      <div class="stat-item" data-page-node-id="u1yCkyn3gHZV4jeXmCIH2H">
+        <div class="value" data-page-node-id="r5UiYtPD7jb17JU3VhlyLk">46.1%</div>
+        <div class="label" data-page-node-id="mDxWlRfxkoBTRqKL24w3Xb">14天正收益比例</div>
+      </div>
+      <div class="stat-item" data-page-node-id="9Cji5if9AOoSKq4MWIkFEB">
+        <div class="value positive" data-page-node-id="16FVUf5djlwdzHEO1iMDHf">-0.27%</div>
+        <div class="label" data-page-node-id="PCrrOveP9bXNtVKlaYcueE">入选后30天平均收益</div>
+      </div>
+      <div class="stat-item" data-page-node-id="ylUAFEkquY1AsVu3LWuEgx">
+        <div class="value" data-page-node-id="jCaVEmpZ3FrUlL5sS8eaV0">47.9%</div>
+        <div class="label" data-page-node-id="CTxsfAsaBckiEyQhwVDDaw">30天正收益比例</div>
+      </div>
+    </div>
+
+    <table data-page-node-id="Dh7iVHVOS96ppVnMXcIXpA">
+      <thead data-page-node-id="J60bO31ja0fvxzLkm7nsfD">
+        <tr data-page-node-id="hRYBCx8M329d54uNIY5827">
+          <th data-page-node-id="aV4DZVxxXdCLY1B2VEtIx1">跟踪周期</th>
+          <th data-page-node-id="TTVHgoJxmQtrURJ4hDehTG">样本数</th>
+          <th data-page-node-id="POzEseTmoa7ReJE9JhRRzX">正收益</th>
+          <th data-page-node-id="Jisd9V68mEibHPcBC65RBd">正收益比例</th>
+          <th data-page-node-id="9ISFsBD7bXABoFE7k8QxGu">平均收益</th>
+          <th data-page-node-id="hY570VYRm63XikUADKK4oF">中位数收益</th>
+          <th data-page-node-id="0hTUxy5Q3uA2v07Hyzg5xc">最佳表现</th>
+          <th data-page-node-id="nBpwmmyJapnInSRWdHfW8G">最差表现</th>
+        </tr>
+      </thead>
+      <tbody data-page-node-id="vqapw9jgSuo04tsXy28CDD">
+        <tr data-page-node-id="HUFY5QEDWf4RYLOAOMFffm">
+          <td data-page-node-id="7EzQABLk4EKPQdjV0I5Num">入选后7天</td>
+          <td class="num" data-page-node-id="EHl2Vz6f2kZHYCMdnVSKYm">1368</td>
+          <td class="num" data-page-node-id="2k5GaxDahisczIwiqPCpV7">712</td>
+          <td class="num" data-page-node-id="tkcFzlT1kEr2KCGbhvKgB0">52.0%</td>
+          <td class="num negative" data-page-node-id="pUylKEzNMtDc1sP7t41rQZ">-0.09%</td>
+          <td class="num" data-page-node-id="ECTvKaBNR4NErIFL0J6mhk">0.24%</td>
+          <td class="num positive" data-page-node-id="CkC62hIkDCau8dTBRMhQpF">29.46%</td>
+          <td class="num negative" data-page-node-id="W2HFwEiPPm8IjrAUU1K6w7">-38.85%</td>
+        </tr>
+        <tr data-page-node-id="qI3jonUF4a3pLt9GznxOwr">
+          <td data-page-node-id="HBMetDT5sYDcswAdVOMRSW">入选后14天</td>
+          <td class="num" data-page-node-id="mPVpYjoks1FJUuBDeyBH9D">1358</td>
+          <td class="num" data-page-node-id="Wx10xXhu4twRXfT9cXhsth">626</td>
+          <td class="num" data-page-node-id="IIjtaF2CHEepHPwr9Iqfzt">46.1%</td>
+          <td class="num negative" data-page-node-id="MeXh2Ir570527Soq22pphf">-0.19%</td>
+          <td class="num" data-page-node-id="oJocigv0AWJx76cUnyoJh8">-0.41%</td>
+          <td class="num positive" data-page-node-id="ChdW2XioWZW4zW4PqSI9cq">38.94%</td>
+          <td class="num negative" data-page-node-id="5unNbPhm6UPvz3VKQJwlyj">-38.36%</td>
+        </tr>
+        <tr data-page-node-id="SUQxCU2ufmUyGXyiC2338b">
+          <td data-page-node-id="0GXU9ArZkL9WN1iPeylRlX">入选后30天</td>
+          <td class="num" data-page-node-id="TDjijTxMrmpIR17aH13cZ3">1358</td>
+          <td class="num" data-page-node-id="lD2paZuCmVfjqQpvRmMtgx">650</td>
+          <td class="num" data-page-node-id="AmY58ZAVg3PJwK8Wygnbec">47.9%</td>
+          <td class="num negative" data-page-node-id="sIJthM2imhYolEMZa9JRan">-0.27%</td>
+          <td class="num" data-page-node-id="kpqvsKhE2suAELAVF53Lme">-0.33%</td>
+          <td class="num positive" data-page-node-id="FyERwamFpBfIfWWpNAxr2s">36.54%</td>
+          <td class="num negative" data-page-node-id="wNqvU11GfvMUOyfy9T75Vs">-44.81%</td>
+        </tr>
+        <tr data-page-node-id="YeGz9fCfiCH6zluBqb0anD">
+          <td data-page-node-id="nYcDlRvfkxEjVRWhtYiOCT">入选后60天</td>
+          <td class="num" data-page-node-id="TIhJcgh1cNHWlmpjl5mlfW">900</td>
+          <td class="num" data-page-node-id="L6fvRrBO2XFS7Z7paEblCc">326</td>
+          <td class="num" data-page-node-id="Y6GCjL7hzjAkCJBcsK22Ca">36.2%</td>
+          <td class="num negative" data-page-node-id="Zx8w9euFPnC49hsXV9zlLj">-3.17%</td>
+          <td class="num" data-page-node-id="vKZCFsGJFrYDGs6WbEln4T">-3.82%</td>
+          <td class="num positive" data-page-node-id="IMsSHJZ6ISnE8UipZqFcV6">68.71%</td>
+          <td class="num negative" data-page-node-id="QSU8qciJmAiEGChcjaqffL">-48.33%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 2. 持有分析 -->
+<div class="card">
+  <div class="card-header">
+    <h2>二、持有分析（持有池成效）</h2>
+    <span class="badge">57 只在持有 · 截至 2027-01-04</span>
+  </div>
+  <div class="card-body">
+    <div class="stat-grid">
+      <div class="stat-item">
+        <div class="value">39 / 11 / 7</div>
+        <div class="label">市场分布 (CN / HK / US)</div>
+      </div>
+      <div class="stat-item">
+        <div class="value">0.0 天</div>
+        <div class="label">平均持有天数</div>
+      </div>
+      <div class="stat-item">
+        <div class="value ">0.0%</div>
+        <div class="label">平均持有收益</div>
+      </div>
+      <div class="stat-item">
+        <div class="value">100.0%</div>
+        <div class="label">H类占比</div>
+      </div>
+    </div>
+
+    <div class="sub-title">① 质量等级有效性（等级 → 未来7天收益检验）</div>
+    <table>
+      <thead>
+        <tr>
+          <th>质量等级</th>
+          <th>样本数</th>
+          <th>正收益数</th>
+          <th>正收益比例</th>
+          <th>未来7天平均收益</th>
+          <th>中位数收益</th>
+          <th>最佳</th>
+          <th>最差</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="grade-badge grade-A">A</span></td><td class="num">7669</td><td class="num">3152</td><td class="num">41.1%</td><td class="num negative">-0.56%</td><td class="num">-0.58%</td><td class="num positive">28.3%</td><td class="num negative">-79.56%</td></tr>
+<tr><td><span class="grade-badge grade-B">B</span></td><td class="num">12183</td><td class="num">5862</td><td class="num">48.1%</td><td class="num positive">0.09%</td><td class="num">0.0%</td><td class="num positive">29.46%</td><td class="num negative">-40.64%</td></tr>
+<tr><td><span class="grade-badge grade-C">C</span></td><td class="num">7041</td><td class="num">3516</td><td class="num">49.9%</td><td class="num positive">0.22%</td><td class="num">0.0%</td><td class="num positive">39.43%</td><td class="num negative">-25.47%</td></tr>
+<tr><td><span class="grade-badge grade-D">D</span></td><td colspan="7" class="empty-cell">暂无样本</td></tr>
+      </tbody>
+    </table>
+    <p class="note">⚠️ 检验结果：等级与未来7天收益未呈单调关系（A=-0.56 / B=0.09 / C=0.22 / D=None），分级前瞻力不足，需复核权重。 方法：对每个交易日每只持仓的等级打分，取 7 天后持有收益差值（total_return 前后差），按等级分组汇总。</p>
+
+    <div class="sub-title">② 持有时长与收益（当前持有池）</div>
+    <table>
+      <thead>
+        <tr>
+          <th>持有时长区间</th>
+          <th>股票数</th>
+          <th>平均持有收益</th>
+          <th>正收益比例</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>0-15天</td><td class="num">57</td><td class="num negative">0.0%</td><td class="num">0.0%</td></tr>
+<tr><td>16-30天</td><td colspan="3" class="empty-cell">暂无样本</td></tr>
+<tr><td>31-60天</td><td colspan="3" class="empty-cell">暂无样本</td></tr>
+<tr><td>60天以上</td><td colspan="3" class="empty-cell">暂无样本</td></tr>
+      </tbody>
+    </table>
+
+    <div class="sub-title">③ 组合级指标（NAV 净值）</div>
+    <table>
+      <thead>
+        <tr>
+          <th>市场池</th>
+          <th>数据日期</th>
+          <th>NAV</th>
+          <th>累计收益</th>
+          <th>年化波动率</th>
+          <th>最大回撤</th>
+          <th>持仓数</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>A股池</td><td>2027-01-01</td><td class="num">101.39</td><td class="num positive">1.39%</td><td class="num">21.39%</td><td class="num negative">-5.37%</td><td class="num">39</td></tr>
+<tr><td>港股池</td><td>2027-01-01</td><td class="num">101.17</td><td class="num positive">1.17%</td><td class="num">21.37%</td><td class="num negative">-6.33%</td><td class="num">11</td></tr>
+<tr><td>美股池</td><td>2027-01-01</td><td class="num">99.75</td><td class="num negative">-0.25%</td><td class="num">16.7%</td><td class="num negative">-16.4%</td><td class="num">7</td></tr>
+      </tbody>
+    </table>
+    <div class="gap-note">⚠️ 近 90 天组合 NAV 序列存在断档（2026-09-24 → 2026-10-08），该区间波动/回撤基于不连续序列，仅供参考。</div>
+  </div>
+</div>
+
+<!-- 3. 沽后分析 -->
+<div class="card">
+  <div class="card-header">
+    <h2>三、沽后分析（卖出后走势追踪）</h2>
+    <span class="badge">953 只沽后样本</span>
+  </div>
+  <div class="card-body">
+    <div class="stat-grid">
+      <div class="stat-item">
+        <div class="value negative">-3.8%</div>
+        <div class="label">沽后至今平均收益</div>
+      </div>
+      <div class="stat-item">
+        <div class="value">29.9%</div>
+        <div class="label">沽后上涨比例</div>
+      </div>
+      <div class="stat-item">
+        <div class="value negative">14.4%</div>
+        <div class="label">卖飞率（沽后涨超5%）</div>
+      </div>
+      <div class="stat-item">
+        <div class="value positive">27.6%</div>
+        <div class="label">卖对率（沽后跌超5%）</div>
+      </div>
+    </div>
+
+    <div class="sub-title">① 分市场沽后表现</div>
+    <table>
+      <thead>
+        <tr>
+          <th>市场</th>
+          <th>样本数</th>
+          <th>沽后至今平均</th>
+          <th>中位数</th>
+          <th>7天平均</th>
+          <th>14天平均</th>
+          <th>卖飞数</th>
+          <th>卖对数</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>A股</td><td class="num">421</td><td class="num negative">-7.28%</td><td class="num">-0.06%</td><td class="num negative">-1.99%</td><td class="num negative">-2.76%</td><td class="num negative">57</td><td class="num positive">151</td></tr>
+<tr><td>港股</td><td class="num">261</td><td class="num negative">-2.11%</td><td class="num">0.0%</td><td class="num positive">0.46%</td><td class="num negative">-0.14%</td><td class="num negative">16</td><td class="num positive">42</td></tr>
+<tr><td>美股</td><td class="num">239</td><td class="num positive">0.46%</td><td class="num">-0.42%</td><td class="num positive">1.51%</td><td class="num positive">1.78%</td><td class="num negative">60</td><td class="num positive">61</td></tr>
+      </tbody>
+    </table>
+
+    <div class="sub-title">② 分组检验：持有天数 / 卖出时盈亏</div>
+    <table>
+      <thead>
+        <tr>
+          <th>分组维度</th>
+          <th>样本数</th>
+          <th>沽后至今平均</th>
+          <th>中位数</th>
+          <th>卖飞率</th>
+          <th>卖对率</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>持有 0-15 天卖出</td><td class="num">551</td><td class="num negative">-4.79%</td><td class="num">0.0%</td><td class="num negative">15.1%</td><td class="num positive">30.1%</td></tr>
+<tr><td>持有 16-30 天卖出</td><td class="num">78</td><td class="num positive">1.03%</td><td class="num">0.92%</td><td class="num negative">30.8%</td><td class="num positive">23.1%</td></tr>
+<tr><td>持有 31-60 天卖出</td><td class="num">147</td><td class="num negative">-5.27%</td><td class="num">-0.82%</td><td class="num negative">11.6%</td><td class="num positive">36.1%</td></tr>
+<tr><td>持有 60 天以上卖出</td><td class="num">145</td><td class="num negative">-1.16%</td><td class="num">0.0%</td><td class="num negative">6.2%</td><td class="num positive">11.7%</td></tr>
+<tr><td>卖出时盈利（tr>0）</td><td class="num">227</td><td class="num negative">-1.46%</td><td class="num">0.0%</td><td class="num negative">13.2%</td><td class="num positive">16.3%</td></tr>
+<tr><td>卖出时亏损（tr≤0）</td><td class="num">694</td><td class="num negative">-4.57%</td><td class="num">0.0%</td><td class="num negative">14.8%</td><td class="num positive">31.3%</td></tr>
+      </tbody>
+    </table>
+    <p class="note">「按卖出时盈亏」检验模型是在止盈还是止损上更准确：盈利卖组沽后仍涨 → 止盈过早（卖飞）；亏损卖组沽后继续跌 → 止损正确（卖对）。</p>
+
+    <div class="sub-title">③ 卖飞 / 卖对 TOP5（沽后至今口径）</div>
+    <table>
+      <thead>
+        <tr>
+          <th>类型</th>
+          <th>代码</th>
+          <th>名称</th>
+          <th>市场</th>
+          <th>卖出日</th>
+          <th>持有天数</th>
+          <th>卖出时收益</th>
+          <th>沽后至今</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="grade-badge grade-D">卖飞</span></td><td>688561.SH</td><td>奇安信</td><td>CN</td><td>2026-08-21</td><td class="num">17</td><td class="num negative">-5.91%</td><td class="num positive">86.44%</td></tr>
+<tr><td><span class="grade-badge grade-D">卖飞</span></td><td>PTC.O</td><td>PTC Inc.</td><td>US</td><td>2026-07-23</td><td class="num">2</td><td class="num negative">-8.73%</td><td class="num positive">73.68%</td></tr>
+<tr><td><span class="grade-badge grade-D">卖飞</span></td><td>ACN.N</td><td>Accenture</td><td>US</td><td>2026-08-03</td><td class="num">4</td><td class="num negative">-3.36%</td><td class="num positive">68.69%</td></tr>
+<tr><td><span class="grade-badge grade-D">卖飞</span></td><td>FTNT.O</td><td>Fortinet</td><td>US</td><td>2026-07-23</td><td class="num">3</td><td class="num negative">-4.06%</td><td class="num positive">37.81%</td></tr>
+<tr><td><span class="grade-badge grade-D">卖飞</span></td><td>MSI.N</td><td>Motorola Solutions</td><td>US</td><td>2026-07-17</td><td class="num">0</td><td class="num negative">0.0%</td><td class="num positive">35.07%</td></tr>
+<tr><td><span class="grade-badge grade-A">卖对</span></td><td>002384.SZ</td><td>东山精密</td><td>CN</td><td>2026-07-20</td><td class="num">2</td><td class="num negative">-17.05%</td><td class="num negative">-70.2%</td></tr>
+<tr><td><span class="grade-badge grade-A">卖对</span></td><td>301377.SZ</td><td>鼎泰高科</td><td>CN</td><td>2026-07-17</td><td class="num">1</td><td class="num negative">-9.16%</td><td class="num negative">-65.53%</td></tr>
+<tr><td><span class="grade-badge grade-A">卖对</span></td><td>300475.SZ</td><td>香农芯创</td><td>CN</td><td>2026-07-15</td><td class="num">0</td><td class="num negative">0.0%</td><td class="num negative">-65.24%</td></tr>
+<tr><td><span class="grade-badge grade-A">卖对</span></td><td>002851.SZ</td><td>麦格米特</td><td>CN</td><td>2026-07-15</td><td class="num">0</td><td class="num negative">0.0%</td><td class="num negative">-64.21%</td></tr>
+<tr><td><span class="grade-badge grade-A">卖对</span></td><td>600606.SH</td><td>绿地控股</td><td>CN</td><td>2026-10-09</td><td class="num">43</td><td class="num negative">-2.29%</td><td class="num negative">-63.51%</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 4. 卖出决策避损效果 -->
+<div class="card" data-page-node-id="0UlJeIXdGnVs55mSv46xMW">
+  <div class="card-header" data-page-node-id="4D6lLTVJ9aZA11YS4f9z61">
+    <h2 data-page-node-id="k8EXOqy2FEPSFBLxnESDDe">四、卖出决策避损效果</h2>
+    <span class="badge" data-page-node-id="KDbEHQ43qT2T6CPayrVAPv">累计 1508 只卖出</span>
+  </div>
+  <div class="card-body" data-page-node-id="edv3WU42TIituX09hwKEb4">
+    <div class="stat-grid" data-page-node-id="kPYi2ofDIHj2vHwYLPwXKQ">
+      <div class="stat-item" data-page-node-id="S2SJoBoInzeXA7pvRGFvlQ">
+        <div class="value positive" data-page-node-id="njjHotm4SNzj9f1dG0KeTs">47.1%</div>
+        <div class="label" data-page-node-id="BPeUfREtuP1As5O1MBYNkV">卖出后7天下跌比例</div>
+      </div>
+      <div class="stat-item" data-page-node-id="Aw604s7vlhohKISPFDbiXy">
+        <div class="value" data-page-node-id="XUeOTU6Sg1TbIbWow1phEH">0.28%</div>
+        <div class="label" data-page-node-id="Z9PCeGKtGlVNjt0MjF5Hdh">卖出后7天平均走势</div>
+      </div>
+      <div class="stat-item" data-page-node-id="OvGSA4FlsMrZrxak2HHvHt">
+        <div class="value positive" data-page-node-id="NDRj7TOpNMsoRB5ByaMfqD">51.9%</div>
+        <div class="label" data-page-node-id="3C3SDX6tSBD4zF32oGNmtn">卖出后14天下跌比例</div>
+      </div>
+      <div class="stat-item" data-page-node-id="R8ooocS9XdHmW8GRy8N0ji">
+        <div class="value" data-page-node-id="SEXQSMdqHxMzUxaUGYGKEw">-0.22%</div>
+        <div class="label" data-page-node-id="yCLoqHkDwYPif9skR06jsS">卖出后14天平均走势</div>
+      </div>
+    </div>
+
+    <table data-page-node-id="oPlA9bUhHTUyQ3H4wNWVkO">
+      <thead data-page-node-id="alxslWNKtI3Id7sUqnDR32">
+        <tr data-page-node-id="WejmitPipubGhNVLFKhffT">
+          <th data-page-node-id="MVGt8yAKMB613S3IyHPCyM">跟踪周期</th>
+          <th data-page-node-id="Z4jFiJ4BQA902q7T1DoB5k">样本数</th>
+          <th data-page-node-id="4lhnp3Zn819A5BmLxIjaBj">卖出后下跌</th>
+          <th data-page-node-id="vjF1Qo2BuQOqNeIOrbChxb">下跌比例</th>
+          <th data-page-node-id="tDT7QnviXHA37B7FDLt5xn">平均走势</th>
+          <th data-page-node-id="e0hLyh4LM1KzRAfjvLp017">中位数走势</th>
+          <th data-page-node-id="baqCjHn1H9PYosBWqzd7au">最佳表现</th>
+          <th data-page-node-id="L2DRWCIUU9jbJHeHPUT7gP">最差表现</th>
+        </tr>
+      </thead>
+      <tbody data-page-node-id="JdI1mzBhJFR3SVoYEFMgE1">
+        <tr data-page-node-id="UoyUF24nwQljfaSAye9bH5">
+          <td data-page-node-id="QvjICdGAHaK5QIXsi3vYZG">卖出后7天</td>
+          <td class="num" data-page-node-id="n2MNTCZKAEwBEHy4LhD454">940</td>
+          <td class="num" data-page-node-id="IfL6mBnsGyzQsGRLdBRlBF">443</td>
+          <td class="num" data-page-node-id="Nsdiuqfi55Ym5nLFaEdxte">47.1%</td>
+          <td class="num positive" data-page-node-id="ajufS5LpqHwW0oHld0fVuc">0.28%</td>
+          <td class="num" data-page-node-id="J7SoQX6B5DFuW9PsM6rU5T">0.27%</td>
+          <td class="num positive" data-page-node-id="fs8T7zmnaFAyeonoW0Cbhv">32.73%</td>
+          <td class="num negative" data-page-node-id="KlFJEZkVnSV57djt26R1Lq">-26.25%</td>
+        </tr>
+        <tr data-page-node-id="f2mOGxxr9CMFDzFzxMnhPx">
+          <td data-page-node-id="iI1Ji5DxUPbpQzJvif84rb">卖出后14天</td>
+          <td class="num" data-page-node-id="q88gwo8XXBYiPjhCEyhFbM">869</td>
+          <td class="num" data-page-node-id="VQwPAAX7OEWiOaOui2eSUr">451</td>
+          <td class="num" data-page-node-id="YOfoUO6NHKDXGK69x6gEnc">51.9%</td>
+          <td class="num negative" data-page-node-id="LKwr7kWl0xGxTIhIdtwo0Q">-0.22%</td>
+          <td class="num" data-page-node-id="25raS5WbqgzmznCZpFmTgw">-0.22%</td>
+          <td class="num positive" data-page-node-id="mCeMsnap4ePlPueUtwxUSZ">45.96%</td>
+          <td class="num negative" data-page-node-id="nl6BrtYGPWJMlh8uO3YzhI">-35.16%</td>
+        </tr>
+        <tr data-page-node-id="As0anyus2zCF7dCuYWzDJB">
+          <td data-page-node-id="Y2AS4XnelL25gPhcjyRBBB">卖出后30天</td>
+          <td class="num" data-page-node-id="tYR8HYbKkY3rXDbnBBlZLw">866</td>
+          <td class="num" data-page-node-id="xRMmyAQrTOPhUSK97LpRCr">448</td>
+          <td class="num" data-page-node-id="61FG4Gb4ale3VBpESrIdY4">51.7%</td>
+          <td class="num negative" data-page-node-id="mHx4B3eXjZ6UxBzpe5BY4q">-0.05%</td>
+          <td class="num" data-page-node-id="DEDHC1OQFLZlc5YRl7kZiU">-0.35%</td>
+          <td class="num positive" data-page-node-id="YjLcEngwZd4vEAjMFuS1rd">43.96%</td>
+          <td class="num negative" data-page-node-id="3itfYKRpSuF5zdGuYt7Cur">-24.65%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 3. H类 vs M类 对比 -->
+<div class="card" data-page-node-id="2Pip29SM3iFA6dHtn1aYMP">
+  <div class="card-header" data-page-node-id="YnR7Ne8PfCtDCZvcSdE0Ig">
+    <h2 data-page-node-id="fwyu3cWpx76NvSrpjs4fDt">五、H类 vs M类 持有表现对比</h2>
+    <span class="badge" data-page-node-id="G6ap7okN9kPuBwM1UczBkl">H: 23355 只 | M: 155020 只</span>
+  </div>
+  <div class="card-body" data-page-node-id="J8wu4uE7akFdw8vEchUvde">
+    <div class="stat-grid" data-page-node-id="ekT8TSI7y8D949qaiBEKEq">
+      <div class="stat-item" data-page-node-id="AGJm0eeeZmACP4GtDHCnDr">
+        <div class="value positive" style="color:var(--h-color)" data-page-node-id="biycEgqp44C3wonNNVJGbF">0.3%</div>
+        <div class="label" data-page-node-id="Tp4py2EPfvXnZTN1Nm0sGL">H类平均收益</div>
+      </div>
+      <div class="stat-item" data-page-node-id="3tA5nP2Wyuf0qwF0ZYFJQm">
+        <div class="value" style="color:var(--m-color)" data-page-node-id="lvj8lFce6eDC5V4t15xCtj">0.63%</div>
+        <div class="label" data-page-node-id="3Gxu6H9AdTnZzPQmvc7dE4">M类平均收益</div>
+      </div>
+      <div class="stat-item" data-page-node-id="YcYQqP2fr6rGPRfKyA4rnb">
+        <div class="value" data-page-node-id="hlUoHrW7qndxyW2S6Z55Cl">-0.33%</div>
+        <div class="label" data-page-node-id="kFPLfP3evJ9BIyKeKOq1uv">H-M超额收益</div>
+      </div>
+      <div class="stat-item" data-page-node-id="rbTriBbkvcIkvrFfJqu9Ef">
+        <div class="value" data-page-node-id="g7DgZUYlemBOCBmdjYOxA7">47.5%</div>
+        <div class="label" data-page-node-id="Tv23SZsxh3VnRp0cqERls9">H类正收益比例</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 4. 因子驱动准确率 -->
+<div class="card" data-page-node-id="idWFFx8VaAodHw5BNVKWJt">
+  <div class="card-header" data-page-node-id="mg97Luv2pM2Uz4C3T3533H">
+    <h2 data-page-node-id="cKKKcFsEPB9PmIPoriRkMk">六、决策原因归因（按卖出主因分类）</h2>
+    <span class="badge" data-page-node-id="HIzQg8WKdT3T8lqmNUVSbl">近60日优先 · 避损效果</span>
+  </div>
+  <div class="card-body" data-page-node-id="vcNJPnUpE23MY2WkFRrn9m">
+    <p class="note">BUY 原因几乎全为「新入选」，无归因分辨力；改按真实卖出主因统计「卖出后 7 日下跌比例 / 平均走势」，直接检验每类卖出是否在避损。下跌比例越高、平均走势越负，说明该类卖出越正确。</p>
+    <table data-page-node-id="EQexXL1W2ZfGMJ3YFdCm2T">
+      <thead data-page-node-id="nH1DPaNAuqqFmBM5ooD1tk">
+        <tr data-page-node-id="esmeBGETjRdvF78ipOtw4x">
+          <th data-page-node-id="Qc8VkcFK2btQ9C21ixj2GX">卖出主因</th>
+          <th data-page-node-id="rZvbORPObZ80uZpAfFpfmn">统计口径</th>
+          <th data-page-node-id="0sHxD3BMDzyfiiyF4CI1mv">累计卖出数</th>
+          <th data-page-node-id="8IP4bUkgiwnMhayBDJEVaG">7日样本</th>
+          <th data-page-node-id="iimUsJiaI8oPyE7wusW4Yw">卖出后7日下跌比例</th>
+          <th data-page-node-id="iimUsJiaI8oPyE7wusW4Yx">卖出后7日平均走势</th>
+        </tr>
+      </thead>
+      <tbody data-page-node-id="xpb8ntV8aVzXZ7v5pDcSyO">
+        <tr><td>资金约束轮换</td><td>近60日</td><td class="num ">639</td><td class="num ">28</td><td class="num positive">64.3%</td><td class="num negative">-0.46%</td></tr>
+<tr><td>纪元/裁池结转</td><td>近60日</td><td class="num ">467</td><td class="num ">0</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td></tr>
+<tr><td>其他</td><td>近60日</td><td class="num ">108</td><td class="num ">12</td><td class="num negative">41.7%</td><td class="num positive">+2.20%</td></tr>
+<tr><td>A1 时间止损</td><td>近60日</td><td class="num ">86</td><td class="num ">59</td><td class="num negative">32.2%</td><td class="num positive">+1.52%</td></tr>
+<tr><td>A2 硬止损</td><td>近60日</td><td class="num ">76</td><td class="num ">34</td><td class="num negative">44.1%</td><td class="num positive">+0.82%</td></tr>
+<tr><td>止盈/MACD</td><td>近60日</td><td class="num ">15</td><td class="num ">13</td><td class="num positive">69.2%</td><td class="num negative">-0.40%</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 5. 最新跟踪明细 -->
+<div class="card" data-page-node-id="HP0tED4dXDTf7sDwHzbjwN">
+  <div class="card-header" data-page-node-id="xOwQntBYetlXA0XW0fr8cp">
+    <h2 data-page-node-id="BVttP0L7Ej5LCkIBGzcBGk">七、最新跟踪明细</h2>
+    <span class="badge" data-page-node-id="VEdoa2OelosZNknVa7UdFC">3424 只</span>
+  </div>
+  <div class="card-body" data-page-node-id="IVtWgBSi1rTp5wO5gLQrIy">
+    <div class="collapsible" data-page-node-id="P66qsbrItZaOyXW5uosIZn">
+      <div class="collapsible-header" onclick="this.classList.toggle('active');this.nextElementSibling.classList.toggle('open')" data-page-node-id="y6Wt53lptfCrgmUV3AT82b">
+        <h3 data-page-node-id="APAg43lXK2tcD7mk4SUzjF">📋 展开查看所有跟踪股票明细</h3>
+        <span class="toggle-icon" data-page-node-id="0I0pheFn1TqZFRvTFQWQt8">▼</span>
+      </div>
+      <div class="collapsible-body" data-page-node-id="3ziRwkxblVhG7JeJLtcg0R">
+        <table data-page-node-id="I0lrYpmQkrlA442cGGVyfE">
+          <thead data-page-node-id="42mrkyIHk5k93xMg5OgBXx">
+            <tr data-page-node-id="zIArJ94GcdUX1uu7kPtbYc">
+              <th data-page-node-id="NKYG2FXOS5Eu0ya9BEG05K">代码</th>
+              <th data-page-node-id="NRl5ab4Wg8N4rtlLvlJEzM">名称</th>
+              <th data-page-node-id="39oXNedFYnwrm6eYvNeqJp">市场</th>
+              <th data-page-node-id="CnAtUvToOcz0TvrnAE0muw">入选/跟踪日期</th>
+              <th data-page-node-id="eMVMIhHx3Z3TZk9I8s1lQV">跟踪起点价</th>
+              <th data-page-node-id="6ZvnM7zSanKgnaMrjIye6F">当前评分</th>
+              <th data-page-node-id="aPLNaRvkQxeBkaZwi4AJEy">7天收益</th>
+              <th data-page-node-id="zV5zHDkk9UMAwYwfGloDMg">14天收益</th>
+              <th data-page-node-id="RLUgDEliplGpSjk4drXHwV">30天收益</th>
+              <th data-page-node-id="YAl5mwBIG1CFj2wi6yOHxC">60天收益</th>
+              <th data-page-node-id="Jmob9oSRC2xqo2TxANiKmD">状态</th>
+            </tr>
+          </thead>
+          <tbody data-page-node-id="IEooYokBiXDZW6lM0aaInE">
+            <!-- 动态填充：遍历所有 entries 和 exits -->
+            <tr><td>03360.HK</td><td>远东宏信</td><td>HK</td><td>2027-01-01</td><td class="num">5.825</td><td class="num">68.4</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>03393.HK</td><td>威胜控股</td><td>HK</td><td>2027-01-01</td><td class="num">9.39</td><td class="num">68.4</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>03618.HK</td><td>重庆农村商业银行</td><td>HK</td><td>2027-01-01</td><td class="num">6.615</td><td class="num">69.7</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>03698.HK</td><td>徽商银行</td><td>HK</td><td>2027-01-01</td><td class="num">4.945</td><td class="num">70.0</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>03877.HK</td><td>中国船舶租赁</td><td>HK</td><td>2027-01-01</td><td class="num">2.42</td><td class="num">66.4</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>03931.HK</td><td>中创新航</td><td>HK</td><td>2027-01-01</td><td class="num">11.49</td><td class="num">67.5</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>03988.HK</td><td>中国银行</td><td>HK</td><td>2027-01-01</td><td class="num">6.16</td><td class="num">73.5</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>03996.HK</td><td>中国能源建设</td><td>HK</td><td>2027-01-01</td><td class="num">0.96</td><td class="num">67.3</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>06031.HK</td><td>三一重工</td><td>HK</td><td>2027-01-01</td><td class="num">16.39</td><td class="num">67.1</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>06049.HK</td><td>保利物业</td><td>HK</td><td>2027-01-01</td><td class="num">27.66</td><td class="num">67.6</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>06160.HK</td><td>百济神州</td><td>HK</td><td>2027-01-01</td><td class="num">279.6</td><td class="num">69.4</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>06181.HK</td><td>老铺黄金</td><td>HK</td><td>2027-01-01</td><td class="num">242.2</td><td class="num">66.3</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>06198.HK</td><td>06198.HK</td><td>HK</td><td>2027-01-01</td><td class="num">9.14</td><td class="num">69.0</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>06618.HK</td><td>京东健康</td><td>HK</td><td>2027-01-01</td><td class="num">37.2</td><td class="num">66.1</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>06690.HK</td><td>海尔智家</td><td>HK</td><td>2027-01-01</td><td class="num">22.36</td><td class="num">70.8</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>06818.HK</td><td>中国光大银行</td><td>HK</td><td>2027-01-01</td><td class="num">2.98</td><td class="num">68.1</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>06881.HK</td><td>中国银河</td><td>HK</td><td>2027-01-01</td><td class="num">6.545</td><td class="num">66.0</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>06963.HK</td><td>阳光保险</td><td>HK</td><td>2027-01-01</td><td class="num">3.64</td><td class="num">69.8</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>09896.HK</td><td>名创优品</td><td>HK</td><td>2027-01-01</td><td class="num">18.44</td><td class="num">68.1</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>09899.HK</td><td>网易云音乐</td><td>HK</td><td>2027-01-01</td><td class="num">96.65</td><td class="num">69.5</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>09961.HK</td><td>携程集团-S</td><td>HK</td><td>2027-01-01</td><td class="num">329.0</td><td class="num">66.1</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>09973.HK</td><td>奇瑞汽车</td><td>HK</td><td>2027-01-01</td><td class="num">19.79</td><td class="num">70.4</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>09980.HK</td><td>09980.HK</td><td>HK</td><td>2027-01-01</td><td class="num">104.1</td><td class="num">67.6</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>09992.HK</td><td>泡泡玛特</td><td>HK</td><td>2027-01-01</td><td class="num">143.4</td><td class="num">67.6</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>300014.SZ</td><td>亿纬锂能</td><td>CN</td><td>2027-01-01</td><td class="num">41.44</td><td class="num">73.7</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>300773.SZ</td><td>拉卡拉</td><td>CN</td><td>2027-01-01</td><td class="num">14.1</td><td class="num">79.1</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>300832.SZ</td><td>新产业</td><td>CN</td><td>2027-01-01</td><td class="num">62.03</td><td class="num">71.0</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>300866.SZ</td><td>安克创新</td><td>CN</td><td>2027-01-01</td><td class="num">125.34</td><td class="num">73.0</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>301308.SZ</td><td>江波龙</td><td>CN</td><td>2027-01-01</td><td class="num">168.02</td><td class="num">77.1</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>301358.SZ</td><td>湖南裕能</td><td>CN</td><td>2027-01-01</td><td class="num">42.01</td><td class="num">70.2</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>600008.SH</td><td>首创股份</td><td>CN</td><td>2027-01-01</td><td class="num">2.76</td><td class="num">74.1</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>600031.SH</td><td>三一重工</td><td>CN</td><td>2027-01-01</td><td class="num">19.26</td><td class="num">71.5</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>600109.SH</td><td>国金证券</td><td>CN</td><td>2027-01-01</td><td class="num">7.98</td><td class="num">70.7</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>600177.SH</td><td>雅戈尔</td><td>CN</td><td>2027-01-01</td><td class="num">9.45</td><td class="num">75.6</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>600219.SH</td><td>南山铝业</td><td>CN</td><td>2027-01-01</td><td class="num">4.38</td><td class="num">74.9</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>600299.SH</td><td>安迪苏</td><td>CN</td><td>2027-01-01</td><td class="num">8.29</td><td class="num">75.8</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>600309.SH</td><td>万华化学</td><td>CN</td><td>2027-01-01</td><td class="num">69.94</td><td class="num">73.1</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>600346.SH</td><td>恒力石化</td><td>CN</td><td>2027-01-01</td><td class="num">16.57</td><td class="num">84.2</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>600377.SH</td><td>宁沪高速</td><td>CN</td><td>2027-01-01</td><td class="num">14.5</td><td class="num">75.4</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>600428.SH</td><td>中远海特</td><td>CN</td><td>2027-01-01</td><td class="num">13.68</td><td class="num">71.5</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>600489.SH</td><td>中金黄金</td><td>CN</td><td>2027-01-01</td><td class="num">20.0</td><td class="num">71.3</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>600511.SH</td><td>国药股份</td><td>CN</td><td>2027-01-01</td><td class="num">30.5</td><td class="num">70.2</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>600595.SH</td><td>中孚实业</td><td>CN</td><td>2027-01-01</td><td class="num">4.52</td><td class="num">75.9</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>600690.SH</td><td>海尔智家</td><td>CN</td><td>2027-01-01</td><td class="num">23.52</td><td class="num">72.9</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>600704.SH</td><td>物产中大</td><td>CN</td><td>2027-01-01</td><td class="num">5.32</td><td class="num">78.5</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>600717.SH</td><td>天津港</td><td>CN</td><td>2027-01-01</td><td class="num">4.96</td><td class="num">79.1</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>600884.SH</td><td>杉杉股份</td><td>CN</td><td>2027-01-01</td><td class="num">9.73</td><td class="num">70.4</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>600926.SH</td><td>杭州银行</td><td>CN</td><td>2027-01-01</td><td class="num">18.18</td><td class="num">71.6</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>600970.SH</td><td>中材国际</td><td>CN</td><td>2027-01-01</td><td class="num">7.98</td><td class="num">79.2</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>600989.SH</td><td>宝丰能源</td><td>CN</td><td>2027-01-01</td><td class="num">22.27</td><td class="num">72.1</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>600998.SH</td><td>九州通</td><td>CN</td><td>2027-01-01</td><td class="num">5.25</td><td class="num">77.0</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>600999.SH</td><td>招商证券</td><td>CN</td><td>2027-01-01</td><td class="num">15.56</td><td class="num">72.2</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>601077.SH</td><td>渝农商行</td><td>CN</td><td>2027-01-01</td><td class="num">7.37</td><td class="num">71.3</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>601108.SH</td><td>财通证券</td><td>CN</td><td>2027-01-01</td><td class="num">6.9</td><td class="num">74.7</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>601117.SH</td><td>中国化学</td><td>CN</td><td>2027-01-01</td><td class="num">7.68</td><td class="num">71.4</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>601156.SH</td><td>东航物流</td><td>CN</td><td>2027-01-01</td><td class="num">21.32</td><td class="num">70.4</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>601166.SH</td><td>兴业银行</td><td>CN</td><td>2027-01-01</td><td class="num">20.21</td><td class="num">72.2</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>601187.SH</td><td>厦门银行</td><td>CN</td><td>2027-01-01</td><td class="num">6.34</td><td class="num">75.7</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>601225.SH</td><td>陕西煤业</td><td>CN</td><td>2027-01-01</td><td class="num">30.06</td><td class="num">79.3</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>601288.SH</td><td>农业银行</td><td>CN</td><td>2027-01-01</td><td class="num">7.72</td><td class="num">72.8</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>601326.SH</td><td>秦港股份</td><td>CN</td><td>2027-01-01</td><td class="num">3.69</td><td class="num">77.5</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>601328.SH</td><td>交通银行</td><td>CN</td><td>2027-01-01</td><td class="num">8.93</td><td class="num">71.2</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>601390.SH</td><td>中国中铁</td><td>CN</td><td>2027-01-01</td><td class="num">4.54</td><td class="num">70.7</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>601528.SH</td><td>瑞丰银行</td><td>CN</td><td>2027-01-01</td><td class="num">5.52</td><td class="num">71.4</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>601600.SH</td><td>中国铝业</td><td>CN</td><td>2027-01-01</td><td class="num">7.75</td><td class="num">78.8</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>601601.SH</td><td>中国太保</td><td>CN</td><td>2027-01-01</td><td class="num">32.75</td><td class="num">71.1</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>601658.SH</td><td>邮储银行</td><td>CN</td><td>2027-01-01</td><td class="num">5.84</td><td class="num">71.0</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>601872.SH</td><td>招商轮船</td><td>CN</td><td>2027-01-01</td><td class="num">17.46</td><td class="num">70.5</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>601878.SH</td><td>浙商证券</td><td>CN</td><td>2027-01-01</td><td class="num">8.36</td><td class="num">74.2</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>601900.SH</td><td>南方传媒</td><td>CN</td><td>2027-01-01</td><td class="num">15.86</td><td class="num">71.0</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>601901.SH</td><td>方正证券</td><td>CN</td><td>2027-01-01</td><td class="num">6.84</td><td class="num">77.8</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>601958.SH</td><td>金钼股份</td><td>CN</td><td>2027-01-01</td><td class="num">18.81</td><td class="num">74.0</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>601988.SH</td><td>中国银行</td><td>CN</td><td>2027-01-01</td><td class="num">6.94</td><td class="num">70.8</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>601998.SH</td><td>中信银行</td><td>CN</td><td>2027-01-01</td><td class="num">9.7</td><td class="num">70.4</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>603162.SH</td><td>603162.SH</td><td>CN</td><td>2027-01-01</td><td class="num">10.88</td><td class="num">71.0</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>603225.SH</td><td>603225.SH</td><td>CN</td><td>2027-01-01</td><td class="num">16.65</td><td class="num">70.7</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>603369.SH</td><td>今世缘</td><td>CN</td><td>2027-01-01</td><td class="num">33.71</td><td class="num">74.7</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>603486.SH</td><td>科沃斯</td><td>CN</td><td>2027-01-01</td><td class="num">55.7</td><td class="num">74.8</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>603508.SH</td><td>思维列控</td><td>CN</td><td>2027-01-01</td><td class="num">21.67</td><td class="num">74.2</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>603565.SH</td><td>中谷物流</td><td>CN</td><td>2027-01-01</td><td class="num">13.57</td><td class="num">71.9</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>603588.SH</td><td>高能环境</td><td>CN</td><td>2027-01-01</td><td class="num">8.93</td><td class="num">74.8</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>603799.SH</td><td>华友钴业</td><td>CN</td><td>2027-01-01</td><td class="num">32.35</td><td class="num">78.5</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>603993.SH</td><td>洛阳钼业</td><td>CN</td><td>2027-01-01</td><td class="num">13.38</td><td class="num">75.5</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>605507.SH</td><td>国邦医药</td><td>CN</td><td>2027-01-01</td><td class="num">15.78</td><td class="num">72.4</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>688192.SH</td><td>迪哲医药</td><td>CN</td><td>2027-01-01</td><td class="num">67.66</td><td class="num">73.7</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>AMX.N</td><td>AMX.N</td><td>US</td><td>2027-01-01</td><td class="num">25.27</td><td class="num">70.2</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>AZN.N</td><td>AZN.N</td><td>US</td><td>2027-01-01</td><td class="num">175.45</td><td class="num">70.3</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>CMCSA.O</td><td>Comcast</td><td>US</td><td>2027-01-01</td><td class="num">27.28</td><td class="num">70.8</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>COP.N</td><td>ConocoPhillips</td><td>US</td><td>2027-01-01</td><td class="num">139.42</td><td class="num">70.8</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>CVX.N</td><td>Chevron Corporation</td><td>US</td><td>2027-01-01</td><td class="num">215.87</td><td class="num">70.7</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>FNV.N</td><td>FNV.N</td><td>US</td><td>2027-01-01</td><td class="num">252.06</td><td class="num">70.0</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>GEN.O</td><td>Gen Digital</td><td>US</td><td>2027-01-01</td><td class="num">34.59</td><td class="num">71.9</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>HPQ.N</td><td>HP Inc.</td><td>US</td><td>2027-01-01</td><td class="num">31.83</td><td class="num">71.1</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>IDXX.O</td><td>Idexx Laboratories</td><td>US</td><td>2027-01-01</td><td class="num">721.82</td><td class="num">71.8</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>NEE.N</td><td>NextEra Energy</td><td>US</td><td>2027-01-01</td><td class="num">82.25</td><td class="num">72.2</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>NRG.N</td><td>NRG Energy</td><td>US</td><td>2027-01-01</td><td class="num">104.87</td><td class="num">72.4</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>OKE.N</td><td>Oneok</td><td>US</td><td>2027-01-01</td><td class="num">92.98</td><td class="num">70.6</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>PCG.N</td><td>PG&E Corporation</td><td>US</td><td>2027-01-01</td><td class="num">14.49</td><td class="num">70.4</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>SHEL.N</td><td>SHEL.N</td><td>US</td><td>2027-01-01</td><td class="num">99.26</td><td class="num">71.6</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>TMUS.O</td><td>T-Mobile US</td><td>US</td><td>2027-01-01</td><td class="num">168.82</td><td class="num">75.3</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td>H</td></tr>
+<tr><td>601083.SH</td><td>锦江航运</td><td>CN</td><td>2027-01-01</td><td class="num">16.29</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>601117.SH</td><td>中国化学</td><td>CN</td><td>2027-01-01</td><td class="num">7.68</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>601128.SH</td><td>常熟银行</td><td>CN</td><td>2027-01-01</td><td class="num">6.2</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>601156.SH</td><td>东航物流</td><td>CN</td><td>2027-01-01</td><td class="num">21.32</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>601166.SH</td><td>兴业银行</td><td>CN</td><td>2027-01-01</td><td class="num">20.21</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>601216.SH</td><td>君正集团</td><td>CN</td><td>2027-01-01</td><td class="num">5.01</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>601288.SH</td><td>农业银行</td><td>CN</td><td>2027-01-01</td><td class="num">7.72</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>601298.SH</td><td>青岛港</td><td>CN</td><td>2027-01-01</td><td class="num">11.85</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>601318.SH</td><td>中国平安</td><td>CN</td><td>2027-01-01</td><td class="num">56.66</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>601328.SH</td><td>交通银行</td><td>CN</td><td>2027-01-01</td><td class="num">8.93</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>601390.SH</td><td>中国中铁</td><td>CN</td><td>2027-01-01</td><td class="num">4.54</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>601398.SH</td><td>工商银行</td><td>CN</td><td>2027-01-01</td><td class="num">8.9</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>601528.SH</td><td>瑞丰银行</td><td>CN</td><td>2027-01-01</td><td class="num">5.52</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>601577.SH</td><td>长沙银行</td><td>CN</td><td>2027-01-01</td><td class="num">10.21</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>601601.SH</td><td>中国太保</td><td>CN</td><td>2027-01-01</td><td class="num">32.75</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>601658.SH</td><td>邮储银行</td><td>CN</td><td>2027-01-01</td><td class="num">5.84</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>601688.SH</td><td>华泰证券</td><td>CN</td><td>2027-01-01</td><td class="num">16.92</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>601717.SH</td><td>郑煤机</td><td>CN</td><td>2027-01-01</td><td class="num">16.63</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>601800.SH</td><td>中国交建</td><td>CN</td><td>2027-01-01</td><td class="num">6.76</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>601872.SH</td><td>招商轮船</td><td>CN</td><td>2027-01-01</td><td class="num">17.46</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>601878.SH</td><td>浙商证券</td><td>CN</td><td>2027-01-01</td><td class="num">8.36</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>601900.SH</td><td>南方传媒</td><td>CN</td><td>2027-01-01</td><td class="num">15.86</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>601919.SH</td><td>中远海控</td><td>CN</td><td>2027-01-01</td><td class="num">19.13</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>601939.SH</td><td>建设银行</td><td>CN</td><td>2027-01-01</td><td class="num">11.66</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>601988.SH</td><td>中国银行</td><td>CN</td><td>2027-01-01</td><td class="num">6.94</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>601997.SH</td><td>贵阳银行</td><td>CN</td><td>2027-01-01</td><td class="num">5.89</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>601998.SH</td><td>中信银行</td><td>CN</td><td>2027-01-01</td><td class="num">9.7</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>603162.SH</td><td>603162.SH</td><td>CN</td><td>2027-01-01</td><td class="num">10.88</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>603225.SH</td><td>603225.SH</td><td>CN</td><td>2027-01-01</td><td class="num">16.65</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>603317.SH</td><td>天味食品</td><td>CN</td><td>2027-01-01</td><td class="num">15.23</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>603508.SH</td><td>思维列控</td><td>CN</td><td>2027-01-01</td><td class="num">21.67</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>603565.SH</td><td>中谷物流</td><td>CN</td><td>2027-01-01</td><td class="num">13.57</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>605507.SH</td><td>国邦医药</td><td>CN</td><td>2027-01-01</td><td class="num">15.78</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>688192.SH</td><td>迪哲医药</td><td>CN</td><td>2027-01-01</td><td class="num">67.66</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>AMX.N</td><td>AMX.N</td><td>US</td><td>2027-01-01</td><td class="num">25.27</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>AZN.N</td><td>AZN.N</td><td>US</td><td>2027-01-01</td><td class="num">175.45</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>CDW.O</td><td>CDW Corporation</td><td>US</td><td>2027-01-01</td><td class="num">186.96</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>CMCSA.O</td><td>Comcast</td><td>US</td><td>2027-01-01</td><td class="num">27.28</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>COP.N</td><td>ConocoPhillips</td><td>US</td><td>2027-01-01</td><td class="num">139.42</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>CVX.N</td><td>Chevron Corporation</td><td>US</td><td>2027-01-01</td><td class="num">215.87</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>EOG.N</td><td>EOG Resources</td><td>US</td><td>2027-01-01</td><td class="num">149.2</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>FNV.N</td><td>FNV.N</td><td>US</td><td>2027-01-01</td><td class="num">252.06</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>HPQ.N</td><td>HP Inc.</td><td>US</td><td>2027-01-01</td><td class="num">31.83</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>JD.O</td><td>JD.O</td><td>US</td><td>2027-01-01</td><td class="num">26.67</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>MMM.N</td><td>3M</td><td>US</td><td>2027-01-01</td><td class="num">185.69</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>OKE.N</td><td>Oneok</td><td>US</td><td>2027-01-01</td><td class="num">92.98</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>PCG.N</td><td>PG&E Corporation</td><td>US</td><td>2027-01-01</td><td class="num">14.49</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>SHEL.N</td><td>SHEL.N</td><td>US</td><td>2027-01-01</td><td class="num">99.26</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>SU.N</td><td>SU.N</td><td>US</td><td>2027-01-01</td><td class="num">68.85</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+<tr><td>TKO.N</td><td>TKO Group Holdings</td><td>US</td><td>2027-01-01</td><td class="num">220.12</td><td class="num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num neutral-num">—</td><td class="num">—</td><td>卖出</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 6. 双轨对照（影轨 vs 主轨）—— 2026-10-31 新增独立章节 -->
+<div class="card">
+  <div class="card-header">
+    <h2>八、双轨对照（影轨 vs 主轨）</h2>
+    <span class="badge">377 笔 / 51 天 · 积累中</span>
+  </div>
+  <div class="card-body">
+    <p style="font-size:13px;color:#666;line-height:1.7;margin-bottom:12px;"><b>影轨</b>：自 <b>2026-10-30</b> 起独立记账的干净账本，只收录修复后产生的新决策（等权组合，每笔买入记 1 单位）。<b>主轨</b>：现有持仓 / 组合净值，含历史遗留（DB 冻结、污染期、复权错位等已修复或标记，但已写入的账本无法重算）。两轨并行三个月即可把「历史包袱」与「当前能力」分开 —— 这是替代「物理清空（空杯）」的增量方案，历史资产一分不丢。</p>
+<div style="margin:10px 0 16px;"><div style="font-size:12px;color:#666;margin-bottom:4px;">样本进度 377 笔 / 门槛 10 笔 ✅ 已达标 · 100%</div><div style="background:#eee;border-radius:4px;height:8px;"><div style="background:#4caf50;width:100%;height:8px;border-radius:4px;"></div></div><div style="font-size:12px;color:#666;margin:8px 0 4px;">时间进度 51 天 / 门槛 60 个交易日 · 85%</div><div style="background:#eee;border-radius:4px;height:8px;"><div style="background:#2196f3;width:85%;height:8px;border-radius:4px;"></div></div></div>
+<table><thead><tr><th>轨道</th><th>样本 / 天数</th><th>笔数</th><th>胜率</th><th>平均收益</th><th>净值 / 同期涨跌</th></tr></thead><tbody><tr><td>影轨（2026-10-30 起）</td><td class="num">377</td><td class="num">352 平 / 25 持</td><td class="num">28.9%</td><td class="num negative">-0.61%</td><td class="num">0.9939</td></tr><tr><td>主轨（含历史包袱）</td><td class="num">159</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">-2.23%<br><span style="font-size:11px;color:#999;">净值 102.03 → 99.75</span></td></tr></tbody></table>
+<p style="margin-top:14px;padding:10px 12px;background:#fff8e1;border-left:3px solid #ffc107;font-size:13px;color:#795548;">⏳ <b>样本积累中，本期不下对照结论</b>：需 ≥10 笔且 ≥60 个交易日，当前 377 笔 / 51 天。此期间的数字仅供观察轨道是否正常运行，不可用于判断模型优劣。</p>
+<div class="collapsible"><div class="collapsible-header" onclick="this.classList.toggle('active');this.nextElementSibling.classList.toggle('open')"><h3>📋 影轨在持明细（25 只）</h3><span class="toggle-icon">▼</span></div><div class="collapsible-body"><table><thead><tr><th>代码</th><th>名称</th><th>市场</th><th>建仓日</th><th>建仓价</th><th>评分</th><th>浮动收益</th></tr></thead><tbody><tr><td>600346.SH</td><td>恒力石化</td><td>CN</td><td>2027-01-01</td><td class="num">16.57</td><td class="num">84.2</td><td class="num negative">+0.00%</td></tr><tr><td>300773.SZ</td><td>拉卡拉</td><td>CN</td><td>2027-01-01</td><td class="num">14.1</td><td class="num">79.1</td><td class="num negative">+0.00%</td></tr><tr><td>600717.SH</td><td>天津港</td><td>CN</td><td>2027-01-01</td><td class="num">4.96</td><td class="num">79.1</td><td class="num negative">+0.00%</td></tr><tr><td>601901.SH</td><td>方正证券</td><td>CN</td><td>2027-01-01</td><td class="num">6.84</td><td class="num">77.8</td><td class="num negative">+0.00%</td></tr><tr><td>002738.SZ</td><td>中矿资源</td><td>CN</td><td>2027-01-01</td><td class="num">34.5</td><td class="num">77.2</td><td class="num negative">+0.00%</td></tr><tr><td>000878.SZ</td><td>云南铜业</td><td>CN</td><td>2027-01-01</td><td class="num">13.14</td><td class="num">75.4</td><td class="num negative">+0.00%</td></tr><tr><td>600377.SH</td><td>宁沪高速</td><td>CN</td><td>2027-01-01</td><td class="num">14.5</td><td class="num">75.4</td><td class="num negative">+0.00%</td></tr><tr><td>TMUS.O</td><td>T-Mobile US</td><td>US</td><td>2027-01-01</td><td class="num">168.82</td><td class="num">75.3</td><td class="num negative">+0.00%</td></tr><tr><td>000157.SZ</td><td>中联重科</td><td>CN</td><td>2027-01-01</td><td class="num">6.4</td><td class="num">75.0</td><td class="num negative">+0.00%</td></tr><tr><td>600219.SH</td><td>南山铝业</td><td>CN</td><td>2027-01-01</td><td class="num">4.38</td><td class="num">74.9</td><td class="num negative">+0.00%</td></tr><tr><td>000425.SZ</td><td>徐工机械</td><td>CN</td><td>2027-01-01</td><td class="num">6.99</td><td class="num">74.8</td><td class="num negative">+0.00%</td></tr><tr><td>603486.SH</td><td>科沃斯</td><td>CN</td><td>2027-01-01</td><td class="num">55.7</td><td class="num">74.8</td><td class="num negative">+0.00%</td></tr><tr><td>603588.SH</td><td>高能环境</td><td>CN</td><td>2027-01-01</td><td class="num">8.93</td><td class="num">74.8</td><td class="num negative">+0.00%</td></tr><tr><td>601108.SH</td><td>财通证券</td><td>CN</td><td>2027-01-01</td><td class="num">6.9</td><td class="num">74.7</td><td class="num negative">+0.00%</td></tr><tr><td>603369.SH</td><td>今世缘</td><td>CN</td><td>2027-01-01</td><td class="num">33.71</td><td class="num">74.7</td><td class="num negative">+0.00%</td></tr><tr><td>00371.HK</td><td>北控水务集团</td><td>HK</td><td>2027-01-01</td><td class="num">1.57</td><td class="num">74.6</td><td class="num negative">+0.00%</td></tr><tr><td>002001.SZ</td><td>新 和 成</td><td>CN</td><td>2027-01-01</td><td class="num">26.82</td><td class="num">74.2</td><td class="num negative">+0.00%</td></tr><tr><td>601958.SH</td><td>金钼股份</td><td>CN</td><td>2027-01-01</td><td class="num">18.81</td><td class="num">74.0</td><td class="num negative">+0.00%</td></tr><tr><td>601899.SH</td><td>紫金矿业</td><td>CN</td><td>2026-11-21</td><td class="num">23.73</td><td class="num">73.4</td><td class="num positive">+13.99%</td></tr><tr><td>EPD.N</td><td>EPD.N</td><td>US</td><td>2026-12-30</td><td class="num">38.48</td><td class="num">73.1</td><td class="num negative">-2.26%</td></tr><tr><td>NRG.N</td><td>NRG Energy</td><td>US</td><td>2027-01-01</td><td class="num">104.87</td><td class="num">72.4</td><td class="num negative">+0.00%</td></tr><tr><td>NEE.N</td><td>NextEra Energy</td><td>US</td><td>2027-01-01</td><td class="num">82.25</td><td class="num">72.2</td><td class="num negative">+0.00%</td></tr><tr><td>IDXX.O</td><td>Idexx Laboratories</td><td>US</td><td>2027-01-01</td><td class="num">721.82</td><td class="num">71.8</td><td class="num negative">+0.00%</td></tr><tr><td>LDOS.N</td><td>Leidos</td><td>US</td><td>2026-12-29</td><td class="num">138.5</td><td class="num">70.2</td><td class="num positive">+1.10%</td></tr><tr><td>07618.HK</td><td>京东工业</td><td>HK</td><td>2026-11-26</td><td class="num">12.56</td><td class="num">65.8</td><td class="num positive">+4.54%</td></tr></tbody></table></div></div>
+<p style="font-size:11px;color:#999;margin-top:12px;">影轨数据更新于 2027-01-02 10:11:17｜口径详见 scripts/dual_track.py</p>
+  </div>
+</div>
+
+<div class="card monthly-deep" style="margin-top:18px;border-left:4px solid #6b46c1"><div class="card-header"><h2>📅 月度深度盈利审视（每月首个周六）</h2><span class="badge">近 4 周 · 分市场</span></div><div class="card-body"><table><thead><tr><th>市场</th><th>组合区间收益</th><th>全市场等权</th><th>超额</th><th>年化波动</th><th>最大回撤</th><th>持仓数</th></tr></thead><tbody><tr><td>A股</td><td class="num negative">-2.95%</td><td class="num positive">+0.38%</td><td class="num negative">-3.32%</td><td class="num ">21.39%</td><td class="num ">-5.37%</td><td class="num ">39</td></tr>
+<tr><td>港股</td><td class="num positive">+0.54%</td><td class="num positive">+1.19%</td><td class="num negative">-0.65%</td><td class="num ">21.37%</td><td class="num ">-6.33%</td><td class="num ">11</td></tr>
+<tr><td>美股</td><td class="num negative">-0.08%</td><td class="num negative">-2.20%</td><td class="num positive">+2.12%</td><td class="num ">16.7%</td><td class="num ">-16.4%</td><td class="num ">7</td></tr></tbody></table><p style="font-size:13px;margin-top:12px"><b>已实现卖出质量（近4周）</b>：A股 169笔 / 卖出时均收益 +4.49% / 盈利占比 47.3%；港股 177笔 / 卖出时均收益 +1.80% / 盈利占比 28.8%；美股 68笔 / 卖出时均收益 -0.47% / 盈利占比 19.1%</p><p style="font-size:13px;margin-top:8px"><b>因子有效性最近一次复跑</b>：20261229（干净评分日：40 个（2026-11-11 ~ 2026-12-29）；详见 output/评分有效性_因子IC与分层收益_20261229.md）</p><div class="sub-title">因子三态判定（有效 / 失效 / 样本不足，取最近一次 IC 复跑）</div><table><thead><tr><th>窗口</th><th>市场</th><th>因子</th><th>样本天数</th><th>IC 均值</th><th>t 值</th><th>判定</th></tr></thead><tbody><tr><td>5日</td><td>ALL</td><td>final_score</td><td class="num ">29</td><td class="num positive">+0.0721</td><td class="num positive">+0.99</td><td>中性/不显著</td></tr>
+<tr><td>5日</td><td>CN</td><td>final_score</td><td class="num ">29</td><td class="num positive">+0.1205</td><td class="num positive">+1.49</td><td>中性/不显著</td></tr>
+<tr><td>5日</td><td>CN</td><td>sentiment_event</td><td class="num ">29</td><td class="num negative">-0.0494</td><td class="num negative">-2.51</td><td>⚠️ 失效（负）</td></tr>
+<tr><td>5日</td><td>HK</td><td>final_score</td><td class="num ">28</td><td class="num positive">+0.0677</td><td class="num positive">+1.26</td><td>中性/不显著</td></tr>
+<tr><td>5日</td><td>US</td><td>final_score</td><td class="num ">27</td><td class="num negative">-0.0754</td><td class="num negative">-1.37</td><td>中性/不显著</td></tr>
+<tr><td>5日</td><td>US</td><td>valuation</td><td class="num ">27</td><td class="num negative">-0.0786</td><td class="num negative">-2.97</td><td>⚠️ 失效（负）</td></tr>
+<tr><td>10日</td><td>ALL</td><td>final_score</td><td class="num ">24</td><td class="num negative">-0.0185</td><td class="num negative">-0.28</td><td>中性/不显著</td></tr>
+<tr><td>10日</td><td>CN</td><td>final_score</td><td class="num ">24</td><td class="num positive">+0.0364</td><td class="num positive">+0.44</td><td>中性/不显著</td></tr>
+<tr><td>10日</td><td>CN</td><td>sentiment_event</td><td class="num ">24</td><td class="num negative">-0.0517</td><td class="num negative">-3.37</td><td>⚠️ 失效（负）</td></tr>
+<tr><td>10日</td><td>HK</td><td>final_score</td><td class="num ">23</td><td class="num positive">+0.0177</td><td class="num positive">+0.37</td><td>中性/不显著</td></tr>
+<tr><td>10日</td><td>US</td><td>final_score</td><td class="num ">22</td><td class="num negative">-0.1697</td><td class="num negative">-3.93</td><td>⚠️ 失效（负）</td></tr>
+<tr><td>10日</td><td>US</td><td>valuation</td><td class="num ">22</td><td class="num negative">-0.1722</td><td class="num negative">-7.61</td><td>⚠️ 失效（负）</td></tr>
+<tr><td>20日</td><td>ALL</td><td>final_score</td><td class="num ">14</td><td class="num negative">-0.0508</td><td class="num negative">-0.67</td><td>样本不足</td></tr>
+<tr><td>20日</td><td>CN</td><td>final_score</td><td class="num ">14</td><td class="num neutral-num">+0.0004</td><td class="num neutral-num">+0.00</td><td>样本不足</td></tr>
+<tr><td>20日</td><td>HK</td><td>final_score</td><td class="num ">13</td><td class="num neutral-num">+0.0000</td><td class="num neutral-num">+0.00</td><td>样本不足</td></tr>
+<tr><td>20日</td><td>US</td><td>final_score</td><td class="num ">12</td><td class="num negative">-0.2552</td><td class="num negative">-4.02</td><td>样本不足</td></tr></tbody></table><p style="font-size:12px;color:#666;margin-top:10px">口径：全市场等权基准按 market_history.db 收盘价构建；盈利审视以「组合区间收益 - 基准」为核心，不因单周波动改参数；若需增量回测，另行提醒并留影子对照。</p></div></div>
+
+<footer data-page-node-id="ExtkQak4GUwCFZ3gEusrBq">
+  <p data-page-node-id="HAaAKpW6c6IDVrdKIfuE7J">全球选股模型 v5 <span style="font-family:'Playfair Display',serif;font-style:italic;color:var(--primary);" data-page-node-id="Gbkh1S5wjCc3jmyqPvWfCC">WB</span> · 有效性验证报告</p>
+  <p data-page-node-id="2HpqEBkZDbcVB68VqVQXjp">数据自动更新，每周六与策略监控周报同步刷新</p>
+  <p data-page-node-id="BDCjA0Cab6fzmM3CenYlAB"><a href="https://laodinglab.com/stockmarketanalysis_wb" data-page-node-id="LKP4AnR8FrenDsLorNzoSz">← 返回每日选股报告 (WB版)</a></p>
+</footer>
+
+</div>
+<script>
+// 历史报告回看（2026-12-30）：归档快照位于 effectiveness_archive/ 子目录，
+// 用 pathname 动态判定前缀，保证最新页与归档页共用同一份 HTML 均能正确跳转。
+(function () {
+  var sel = document.getElementById('wbArchiveSelect');
+  if (!sel) return;
+  var prefix = (window.location.pathname.indexOf('/effectiveness_archive/') >= 0) ? '../' : '';
+  sel.addEventListener('change', function () {
+    var v = sel.value;
+    window.location.href = v ? (prefix + 'effectiveness_archive/' + encodeURIComponent(v))
+                             : (prefix + 'effectiveness.html');
+  });
+})();
+</script>
+</body>
+</html>
